@@ -1,0 +1,84 @@
+/*
+ * Design tokens — shared by the whole team.
+ *
+ * Variable names match the Figma export (trademe-components-v2.css) wherever
+ * it already uses var(--...), so the export reads the same as our code.
+ * Use these instead of hard-coded values; add new tokens via PR.
+ */
+
+:root {
+  /* ---- Brand ---- */
+  --color-primary: #4854D3;
+  --color-primary-pressed: #343FB0;
+  --color-primary-tint: #F1F2FD;
+  --color-primary-pressed-tint: #EEF0FD;
+  --color-focus: #758BFE;
+  --shadow-focus: 0 4px 4px 0 rgba(117, 139, 254, 0.25);
+  --color-select-bg: #F0F5FF;
+  --color-compare: #F9AF2C;
+
+  /* ---- Neutrals ---- */
+  --color-surface: #FFF;
+  --color-ink: #222;
+  --color-text-muted: #5B5B5B;
+  --color-text-placeholder: #6F6E6E;
+  --color-text-disabled: #8A8A8A;
+  --color-border: #E3E3E3;
+  --color-border-strong: #BDBDBD;
+
+  /* ---- Status ---- */
+  --color-success-bg: #E3F5EA;
+  --color-success-fg: #166534;
+  --color-success-icon: #219940;
+
+  --color-error-bg: #FDE8E8;
+  --color-error-fg: #B42318;
+  --color-error-icon: #D92D20;
+
+  --color-warning-bg: #FEF3C7;
+  --color-warning-fg: #92400E;
+  --color-warning-icon: #E58C00;
+
+  --color-info-bg: #EEF2FF;
+  --color-info-fg: #3730A3;
+  --color-info-icon: var(--color-primary); /* export uses --color-primary for the info icon */
+
+  --color-neutral-bg: #EEF0F3;
+  --color-neutral-fg: #3F4652;
+  --color-neutral-icon: #737373; /* export hard-codes this on the "closed" banner icon */
+
+  /* ---- Radius ---- */
+  --radius-lg: 20px;
+  --radius-card: 16px;
+  --radius-banner: 14px;
+  --radius-panel: 25px;
+  --radius-pill: 999px;
+
+  /* ---- Spacing ---- */
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+
+  /* ---- Typography ---- */
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-input: 'Roboto', system-ui, sans-serif;
+
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-22: 22px;
+  --text-30: 30px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Shadow ---- */
+  --shadow-tray: 0 8px 24px 0 rgba(0, 0, 0, 0.25);
+}
