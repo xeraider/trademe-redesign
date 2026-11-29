@@ -60,3 +60,24 @@ Check that it's working: http://localhost:5173/api/health should return `{ "ok":
 - **One file per feature.** Put your routes in your own file under `server/routes/`. Add helper files with your feature's prefix if you need them.
 - **Only touch `server/index.js` to mount a router.** One `app.use(...)` line per feature, and nothing else goes in there.
 - **Shared models change only through an agreed PR.** Changes to models used by more than one feature (e.g. `Listing`) need a PR the team has agreed on before merging.
+## Design tokens
+
+`src/styles/tokens.css` holds the team's shared design tokens as CSS variables on `:root`: brand and neutral colours, status colours, radius, spacing, typography and shadows. It's imported once in `src/main.jsx`, so every component and CSS module can use the tokens. Inter and Roboto load from Google Fonts in `index.html`.
+
+The token names match the Figma export (`trademe-components-v2.css`), so the design CSS and our code use the same names.
+
+```css
+.button {
+  color: var(--color-surface);
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  padding: var(--space-12) var(--space-20);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+}
+```
+
+### Rules
+
+- **Use tokens instead of hard-coded hex values** (and instead of raw sizes and spacing where a token exists).
+- **Add new tokens via PR so everyone stays consistent.** Don't define one-off variables in component files.
