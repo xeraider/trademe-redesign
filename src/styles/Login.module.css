@@ -1,0 +1,197 @@
+.page {
+  min-height: 600px;
+  padding-bottom: 64px;
+  background: #f5f4f2;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.breadcrumb {
+  display: flex;
+  height: 45px;
+  align-items: center;
+  padding: 0 48px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.breadcrumb a {
+  color: var(--color-primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.panel {
+  display: flex;
+  width: min(calc(100% - 32px), 520px);
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 48px auto 0;
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: var(--text-22);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-15);
+  line-height: 1.4;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+}
+
+.field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 400 var(--text-15) var(--font-body);
+}
+
+.field input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.passwordInput {
+  position: relative;
+  display: flex;
+}
+
+.passwordInput input {
+  padding-right: 64px;
+}
+
+.passwordInput button {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font: 600 var(--text-14) var(--font-body);
+}
+
+.forgotPassword {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font: 600 var(--text-14) var(--font-body);
+  text-decoration: underline;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 14px var(--space-16);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font: 600 var(--text-15) var(--font-body);
+}
+
+.primaryButton {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.secondaryButton {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.primaryButton:hover {
+  background: var(--color-primary-pressed);
+}
+
+.secondaryButton:hover {
+  background: var(--color-primary-tint);
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.forgotPassword:focus-visible,
+.passwordInput button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.divider span {
+  height: 1px;
+  flex: 1;
+  background: var(--color-border);
+}
+
+.divider p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .page {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .breadcrumb {
+    height: 39px;
+    padding: 0 var(--space-16);
+    border-top: 0;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .panel {
+    width: 100%;
+    gap: var(--space-16);
+    margin: 10px 0 0;
+    padding: 10px var(--space-16) 34px;
+    border-radius: 0;
+  }
+}
