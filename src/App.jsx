@@ -6,6 +6,7 @@ import Listings from './pages/Listings.jsx';
 import Comparisons from './pages/Comparisons.jsx';
 
 import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 
 const App = () => {
   return (
@@ -18,6 +19,8 @@ const App = () => {
           <Route path="/listings" element={<Listings />} />
           <Route path="/comparisons" element={<Comparisons />} />
         </Routes>
+
+        <Footer />
 
       </>
   );
