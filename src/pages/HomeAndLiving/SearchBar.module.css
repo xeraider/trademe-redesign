@@ -1,0 +1,67 @@
+/* Search pill: Figma 13:981 */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: calc(var(--space-24) * 2); /* 48px */
+  padding: 0 var(--space-16);
+  /* TODO(token): Figma border is #C8C8C8; nearest token is --color-border-strong */
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+}
+
+.trigger {
+  cursor: pointer;
+  text-align: left;
+}
+
+.trigger:focus-visible,
+.bar:focus-within {
+  outline: 2px solid var(--color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.placeholder,
+.input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-14);
+  font-weight: var(--weight-regular);
+  line-height: 1.4;
+  /* TODO(token): Figma text is #242424; nearest token is --color-ink */
+  color: var(--color-ink);
+}
+
+.placeholder {
+  opacity: 0.8;
+}
+
+.input {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  outline: none;
+}
+
+/* The design has no native clear button (it looked like a second close ×) */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-placeholder);
+}
