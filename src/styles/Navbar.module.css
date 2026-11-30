@@ -36,6 +36,10 @@
   gap: 10px;
 }
 
+.navIcon {
+  display: none;
+}
+
 .watchlist,
 .accountButton {
   min-height: 37px;
@@ -99,23 +103,65 @@
   }
 
   .accountNav {
-    gap: 2px;
+    gap: 6px;
   }
 
   .watchlist,
   .accountButton {
+    display: flex;
     min-width: auto;
-    min-height: 36px;
-    padding: 6px;
+    min-height: 35px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 8px;
     border-radius: 0;
     color: var(--color-ink);
     background: transparent;
-    font-size: 10px;
+    font-size: 6.3px;
     font-weight: var(--weight-regular);
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+  .watchlist {
+    width: 34px;
+    order: 0;
+  }
+
+  .signupButton {
+    order: 1;
+  }
+
+  .loginButton {
+    order: 2;
+  }
+
+  .navIcon {
+    display: block;
+    flex: 0 0 auto;
+    object-fit: contain;
+  }
+
+  .watchlist .navIcon {
+    width: 14.655px;
+    height: 10.579px;
+  }
+
+  .signupButton .navIcon {
+    width: 10.074px;
+    height: 13.222px;
+  }
+
+  .loginButton .navIcon {
+    width: 13.75px;
+    height: 14.75px;
   }
 
   .accountButton:first-of-type {
     min-width: auto;
+    width: auto;
   }
 
   .accountButton:hover {
