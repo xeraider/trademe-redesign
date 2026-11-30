@@ -268,3 +268,24 @@
     color: var(--color-text-muted);
     margin: 12px 0;
 }
+
+.mainPhotoButton {
+    display: block;
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0;
+    border: none;
+
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.mainPhotoButton img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import styles from './ListingPage.module.css';
+import SimilarListings from '../components/SimilarListings.jsx';
+import PhotoViewer from '../components/PhotoViewer.jsx';
 
 const formatPrice = (price) =>
     price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
@@ -11,6 +13,7 @@ function ListingPage() {
 
     const [listing, setListing] = useState(null);
     const [selectedPhoto, setSelectedPhoto] = useState(0);
+    const [isPhotoViewerOpen, setIsPhotoViewerOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -83,22 +86,34 @@ function ListingPage() {
 
                 <section className={styles.gallery}>
 
-                    <div className={styles.mainPhoto}>
-                        {photos.length > 0 ? (
-                            <>
-                                <img
-                                    src={photos[selectedPhoto]}
-                                    alt={listing.title}
-                                />
+                    
+<div className={styles.mainPhoto}>
 
-                                <span className={styles.photoCounter}>
-                                    {selectedPhoto + 1} of {photos.length}
-                                </span>
-                            </>
-                        ) : (
-                            <p>No photos available</p>
-                        )}
-                    </div>
+    {photos.length > 0 ? (
+        <button
+            type="button"
+            className={styles.mainPhotoButton}
+            onClick={() => setIsPhotoViewerOpen(true)}
+            aria-label="View all photos"
+        >
+            <img
+                src={photos[selectedPhoto]}
+                alt={listing.title}
+            />
+
+            <span className={styles.photoCounter}>
+                {selectedPhoto + 1} of {photos.length}
+                {' · '}
+                View all photos
+            </span>
+
+        </button>
+    ) : (
+        <p>No photos available</p>
+    )}
+
+</div>
+
 
                     <div className={styles.thumbnails}>
                         {photos.map((photo, index) => (
@@ -346,7 +361,16 @@ function ListingPage() {
                 </details>
 
             </section>
-
+<SimilarListings listingId={listing.id} />
+{isPhotoViewerOpen && (
+    <PhotoViewer
+        key={listing.id}
+        photos={photos}
+        initialIndex={selectedPhoto}
+        title={listing.title}
+        onClose={() => setIsPhotoViewerOpen(false)}
+    />
+)}
         </main>
     );
 }

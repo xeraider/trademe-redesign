@@ -41,4 +41,31 @@ router.get('/:id', async (req, res, next) => {
     }
 });
 
+// Get similar listings
+router.get('/:id/similar', async (req, res, next) => {
+    try {
+        const listing = await Listing.findOne({
+            id: req.params.id
+        });
+
+        if (!listing) {
+            return res.status(404).json({
+                message: 'Listing not found'
+            });
+        }
+
+        const similarListings = await Listing.find({
+            id: { $ne: listing.id },
+            categoryPath: listing.categoryPath
+        })
+            .select('-reservePrice -__v')
+            .limit(10);
+
+        res.status(200).json(similarListings);
+
+    } catch (err) {
+        next(err);
+    }
+});
+
 export default router;
