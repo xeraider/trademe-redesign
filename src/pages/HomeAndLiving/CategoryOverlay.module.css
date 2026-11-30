@@ -1,0 +1,10 @@
+/* Figma screens 12/13: category list */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

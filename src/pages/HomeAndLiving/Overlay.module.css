@@ -1,0 +1,85 @@
+/* Overlay shell: Figma 11/12/13 (mobile 13:9076, desktop 69:7862) */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  background: var(--color-scrim, color-mix(in srgb, var(--color-ink) 40%, transparent));
+}
+
+.panel {
+  position: absolute;
+  top: 210px;
+  left: var(--space-16);
+  right: var(--space-16);
+  max-height: calc(100vh - 210px - var(--space-16));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-22);
+  font-weight: var(--weight-semibold);
+  line-height: 28px;
+  color: var(--color-ink);
+}
+
+.close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+  line-height: 20px;
+  color: var(--color-primary);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Desktop: 480px panel, centred, 200px from the top */
+@media (min-width: 1024px) {
+  .panel {
+    top: 200px;
+    left: 50%;
+    right: auto;
+    width: 480px;
+    max-height: calc(100vh - 200px - var(--space-16));
+    transform: translateX(-50%);
+  }
+}
