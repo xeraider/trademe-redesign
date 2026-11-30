@@ -1,0 +1,124 @@
+/* Shared header search: "Search for anything".
+   Breakpoint matches Navbar.module.css (700px). Tokens only; gaps marked TODO(token). */
+
+.search {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-body);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink);
+}
+
+/* The design has no native clear button */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.search:focus-within,
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+/* ---- Desktop: inline in the top bar (Figma I69:7564;9770:4511) ---- */
+
+.inline {
+  flex: 0 1 666px;
+  height: 36px;
+  margin: 0 var(--space-24);
+  padding-left: var(--space-20);
+  /* TODO(token): Figma border is #6B6B6B; nearest token is --color-text-muted */
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  /* TODO(token): Figma background is #F3F3F3; nearest token is --color-page-bg (#F4F4F4) */
+  background: var(--color-page-bg);
+}
+
+.inline .input {
+  font-size: var(--text-15);
+}
+
+.inline .input::placeholder {
+  /* TODO(token): Figma placeholder is #767676; nearest token is --color-text-placeholder */
+  color: var(--color-text-placeholder);
+}
+
+.inline .button {
+  width: 116px;
+  height: 34px;
+  margin-right: 0;
+}
+
+.inline .buttonText {
+  font-size: var(--text-16);
+  font-weight: var(--weight-semibold);
+}
+
+.inline .buttonIcon {
+  display: none;
+}
+
+.row {
+  display: none;
+}
+
+/* ---- Mobile: full-width row under the top bar (Figma I13:8878;87:3307) ---- */
+
+@media (max-width: 700px) {
+  .inline {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    height: 25px;
+    margin: var(--space-12) 5px;
+    padding-left: 5px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+  }
+
+  .row .input {
+    font-size: var(--text-14);
+  }
+
+  .row .input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .row .button {
+    width: 37px;
+    height: 25px;
+    margin: -1px -1px -1px 0;
+  }
+
+  .row .buttonText {
+    /* Icon-only on mobile; the button keeps aria-label="Search" */
+    display: none;
+  }
+}
