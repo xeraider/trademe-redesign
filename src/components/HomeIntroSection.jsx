@@ -6,7 +6,7 @@ const categories = [
     { name: "Jobs", icon: "/assets/category-jobs.svg" },
     { name: "Property", icon: "/assets/category-property.svg" },
     { name: "Motors", icon: "/assets/category-motors.svg" },
-    { name: "Market", icon: "/assets/category-market.svg" },
+    { name: "Marketplace", icon: "/assets/category-market.svg" },
     { name: "Service", icon: "/assets/category-service.svg" },
     { name: "Browse all", icon: "/assets/category-all.svg" },
 ];
@@ -68,7 +68,13 @@ const HomeIntroSection = () => {
                             key={category.name}
                             category={category}
                             selected={selectedCategory === category.name}
-                            onSelect={() => setSelectedCategory(category.name)}
+                            onSelect={() => {
+                                if (category.name === "Marketplace") {
+                                    navigate("/marketplace");
+                                    return;
+                                }
+                                setSelectedCategory(category.name);
+                            }}
                         />
                     ))}
                 </div>
