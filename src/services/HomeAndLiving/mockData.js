@@ -1,7 +1,7 @@
 // Mock data for the Home & living page (Dan).
 // Replace with real API data once server/routes/homeLiving.js has endpoints.
-import woodenTableSet from './assets/wooden-table-set.jpg';
-import greySofa from './assets/grey-2-seater-sofa.png';
+import woodenTableSet from '../../assets/HomeAndLiving/wooden-table-set.jpg';
+import greySofa from '../../assets/HomeAndLiving/grey-2-seater-sofa.png';
 
 export const ALL_HOME_LIVING = { slug: 'home-living', label: 'All Home & living' };
 

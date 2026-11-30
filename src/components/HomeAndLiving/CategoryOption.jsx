@@ -1,6 +1,6 @@
 // A single category row with a "next" chevron (Figma component 13:1042).
-import chevronRight from './assets/icon-chevron-right.svg';
-import styles from './CategoryOption.module.css';
+import chevronRight from '../../assets/HomeAndLiving/icon-chevron-right.svg';
+import styles from '../../styles/HomeAndLiving/CategoryOption.module.css';
 
 const CategoryOption = ({ label, onClick, selected = false }) => (
   <button

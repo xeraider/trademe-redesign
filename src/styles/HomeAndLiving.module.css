@@ -4,7 +4,6 @@
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
   /* Fallback until chore/more-tokens is merged: then drop the second value */
   background: var(--color-page-bg, var(--color-neutral-bg));
   font-family: var(--font-body);
@@ -136,12 +135,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* ---- Footer placeholder (owned by teammate) ---- */
-
-.footer {
-  min-height: 200px;
 }
 
 /* ---- Desktop ---- */
