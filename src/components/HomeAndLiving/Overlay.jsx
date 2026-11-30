@@ -1,6 +1,6 @@
 // Shared dialog shell for the Home & living overlays (Figma screens 11–13).
 import { useEffect, useId, useRef } from 'react';
-import styles from './Overlay.module.css';
+import styles from '../../styles/HomeAndLiving/Overlay.module.css';
 
 const Overlay = ({ title, onClose, children }) => {
   const titleId = useId();

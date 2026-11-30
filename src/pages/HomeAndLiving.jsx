@@ -1,17 +1,17 @@
 // Home & living page (Dan): Figma screen 01 (mobile 13:8877, desktop 69:7563).
-// The header is the global Navbar rendered in App.jsx. The footer and
-// listing cards belong to teammates and are placeholders here.
+// The header (Navbar) and Footer are rendered globally in App.jsx.
+// Listing cards belong to Sanzhar and are placeholders here.
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import SearchBar from './HomeAndLiving/SearchBar.jsx';
-import SearchOverlay from './HomeAndLiving/SearchOverlay.jsx';
-import CategoryOverlay from './HomeAndLiving/CategoryOverlay.jsx';
-import CategoryOption from './HomeAndLiving/CategoryOption.jsx';
-import Placeholder from './HomeAndLiving/Placeholder.jsx';
-import { getCategories, getFeaturedListings } from './HomeAndLiving/homeLivingApi.js';
-import { ALL_HOME_LIVING } from './HomeAndLiving/mockData.js';
-import chevronDown from './HomeAndLiving/assets/icon-chevron-down.svg';
+import SearchBar from '../components/HomeAndLiving/SearchBar.jsx';
+import SearchOverlay from '../components/HomeAndLiving/SearchOverlay.jsx';
+import CategoryOverlay from '../components/HomeAndLiving/CategoryOverlay.jsx';
+import CategoryOption from '../components/HomeAndLiving/CategoryOption.jsx';
+import Placeholder from '../components/HomeAndLiving/Placeholder.jsx';
+import { getCategories, getFeaturedListings } from '../services/HomeAndLiving/homeLivingApi.js';
+import { ALL_HOME_LIVING } from '../services/HomeAndLiving/mockData.js';
+import chevronDown from '../assets/HomeAndLiving/icon-chevron-down.svg';
 
 import styles from '../styles/HomeAndLiving.module.css';
 
@@ -127,8 +127,6 @@ const HomeAndLiving = () => {
         </div>
       </div>
 
-      {/* TODO: swap for the teammate's Footer component when it exists */}
-      <Placeholder label="Footer — owned by teammate" className={styles.footer} />
 
       {openOverlay === 'search' && <SearchOverlay onClose={closeOverlay} />}
 

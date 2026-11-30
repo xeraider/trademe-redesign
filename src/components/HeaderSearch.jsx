@@ -7,7 +7,7 @@
 //
 // TODO: "type to search" suggestions dropdown under the bar (the UX designer is
 // designing it; suggestions as you type, no pop-up overlay). Reuse
-// searchCategories() from src/pages/HomeAndLiving/homeLivingApi.js for the data.
+// searchCategories() from src/services/HomeAndLiving/homeLivingApi.js for the data.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/HeaderSearch.module.css';

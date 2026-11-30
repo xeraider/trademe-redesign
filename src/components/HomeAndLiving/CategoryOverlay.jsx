@@ -4,7 +4,7 @@
 // It only renders data. The page decides what each choice does.
 import Overlay from './Overlay.jsx';
 import CategoryOption from './CategoryOption.jsx';
-import styles from './CategoryOverlay.module.css';
+import styles from '../../styles/HomeAndLiving/CategoryOverlay.module.css';
 
 const CategoryOverlay = ({ title, options, selectedSlug, onSelect, onClose }) => (
   <Overlay title={title} onClose={onClose}>

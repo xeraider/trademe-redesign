@@ -1,9 +1,9 @@
 // Home & living search pill (Figma component 13:981).
 // On the page it's a button that opens the search overlay. Inside the
 // overlay (when onChange is passed) it's a real text input.
-import searchIcon from './assets/icon-search.svg';
-import cameraIcon from './assets/icon-camera.svg';
-import styles from './SearchBar.module.css';
+import searchIcon from '../../assets/HomeAndLiving/icon-search.svg';
+import cameraIcon from '../../assets/HomeAndLiving/icon-camera.svg';
+import styles from '../../styles/HomeAndLiving/SearchBar.module.css';
 
 const Icons = {
   Search: () => (

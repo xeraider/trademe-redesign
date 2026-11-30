@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import Overlay from './Overlay.jsx';
 import SearchBar from './SearchBar.jsx';
 import CategoryOption from './CategoryOption.jsx';
-import { getRecentSearches, searchCategories } from './homeLivingApi.js';
-import styles from './SearchOverlay.module.css';
+import { getRecentSearches, searchCategories } from '../../services/HomeAndLiving/homeLivingApi.js';
+import styles from '../../styles/HomeAndLiving/SearchOverlay.module.css';
 
 const SearchOverlay = ({ onClose }) => {
   const navigate = useNavigate();
