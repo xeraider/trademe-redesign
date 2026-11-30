@@ -1,0 +1,38 @@
+[
+  {
+    "id": "table",
+    "title": "Wooden table set",
+    "bid": "$150",
+    "location": "Auckland",
+    "delivery": "Pickup only",
+    "closing": "Closes in 1 day",
+    "image": "/assets/item-table.png"
+  },
+  {
+    "id": "sofa",
+    "title": "Grey 2-seater sofa",
+    "bid": "$60",
+    "location": "Wellington",
+    "delivery": "Pickup only",
+    "closing": "Closes in 2 days",
+    "image": "/assets/item-sofa.png"
+  },
+  {
+    "id": "books",
+    "title": "Harry Potter book collection",
+    "bid": "$20",
+    "location": "Wellington",
+    "delivery": "Free shipping",
+    "closing": "Closes in 5 days",
+    "image": "/assets/item-books.png"
+  },
+  {
+    "id": "plants",
+    "title": "Pot plants",
+    "bid": "$10",
+    "location": "Wellington",
+    "delivery": "Free shipping",
+    "closing": "Closes in 6 days",
+    "image": "/assets/item-plants.png"
+  }
+]
