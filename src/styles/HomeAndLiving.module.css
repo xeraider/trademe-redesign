@@ -1,12 +1,12 @@
 /* Home & living page: Figma screen 01 (mobile 13:8877, desktop 69:7563).
-   Tokens only. Gaps are marked TODO(token). */
+   Tokens only. New tokens from chore/more-tokens have fallbacks until that PR merges. */
 
 .page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  /* TODO(token): Figma page background is #F4F4F4; nearest token is --color-neutral-bg */
-  background: var(--color-neutral-bg);
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  background: var(--color-page-bg, var(--color-neutral-bg));
   font-family: var(--font-body);
   color: var(--color-ink);
 }
@@ -69,8 +69,8 @@
 .browseLabel {
   font-size: var(--text-16);
   line-height: 1.4;
-  /* TODO(token): Figma text is #242424; nearest token is --color-ink */
-  color: var(--color-ink);
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  color: var(--color-ink-strong, var(--color-ink));
 }
 
 .select {
@@ -80,8 +80,8 @@
   width: 100%;
   height: calc(var(--space-24) * 2); /* 48px */
   padding: 0 var(--space-16);
-  /* TODO(token): Figma border is #C8C8C8; nearest token is --color-border-strong */
-  border: 1px solid var(--color-border-strong);
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  border: 1px solid var(--color-border-input, var(--color-border-strong));
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   cursor: pointer;
@@ -153,8 +153,8 @@
   }
 
   .title {
-    /* TODO(token): Figma desktop title is 32px / 40px; nearest token is --text-30 */
-    font-size: var(--text-30);
+    /* Fallback until chore/more-tokens is merged: then drop the second value */
+    font-size: var(--text-32, var(--text-30));
     line-height: 40px;
   }
 

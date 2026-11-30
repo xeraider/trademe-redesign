@@ -13,8 +13,8 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  /* TODO(token): Figma uses rgba(0,0,0,0.4); no scrim token yet */
-  background: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  background: var(--color-scrim, color-mix(in srgb, var(--color-ink) 40%, transparent));
 }
 
 .panel {

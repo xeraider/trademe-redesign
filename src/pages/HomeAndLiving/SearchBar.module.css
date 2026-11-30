@@ -7,8 +7,8 @@
   width: 100%;
   height: calc(var(--space-24) * 2); /* 48px */
   padding: 0 var(--space-16);
-  /* TODO(token): Figma border is #C8C8C8; nearest token is --color-border-strong */
-  border: 1px solid var(--color-border-strong);
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  border: 1px solid var(--color-border-input, var(--color-border-strong));
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   font-family: var(--font-body);
@@ -42,8 +42,8 @@
   font-size: var(--text-14);
   font-weight: var(--weight-regular);
   line-height: 1.4;
-  /* TODO(token): Figma text is #242424; nearest token is --color-ink */
-  color: var(--color-ink);
+  /* Fallback until chore/more-tokens is merged: then drop the second value */
+  color: var(--color-ink-strong, var(--color-ink));
 }
 
 .placeholder {
