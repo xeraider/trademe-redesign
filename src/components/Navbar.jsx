@@ -9,9 +9,18 @@ const Navbar = () => {
           <img src="/assets/trademe-logo.png" alt="Trade Me" />
         </Link>
         <nav className={styles.accountNav} aria-label="Account">
-          <button className={styles.watchlist} type="button">Watchlist</button>
-          <button className={styles.accountButton} type="button">Log in</button>
-          <button className={styles.accountButton} type="button">Sign up</button>
+          <button className={styles.watchlist} type="button">
+            <img className={styles.navIcon} src="/assets/navbar-watchlist.svg" alt="" />
+            <span className={styles.navLabel}>Watchlist</span>
+          </button>
+          <button className={`${styles.accountButton} ${styles.loginButton}`} type="button">
+            <img className={styles.navIcon} src="/assets/navbar-login.svg" alt="" />
+            <span className={styles.navLabel}>Log in</span>
+          </button>
+          <button className={`${styles.accountButton} ${styles.signupButton}`} type="button">
+            <img className={styles.navIcon} src="/assets/navbar-signup.svg" alt="" />
+            <span className={styles.navLabel}>Sign up</span>
+          </button>
         </nav>
       </div>
       <nav className={styles.categoryNav} aria-label="Category navigation">
