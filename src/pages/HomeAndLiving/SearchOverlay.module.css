@@ -1,0 +1,16 @@
+/* Figma screen 11: Search Trade Me */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.groupTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+  line-height: 20px;
+  color: var(--color-ink);
+}
