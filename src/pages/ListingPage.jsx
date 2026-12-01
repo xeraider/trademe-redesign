@@ -1,9 +1,12 @@
 
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import styles from './ListingPage.module.css';
 import SimilarListings from '../components/SimilarListings.jsx';
 import PhotoViewer from '../components/PhotoViewer.jsx';
+import BidModal from '../components/BidModal.jsx';
+import BidSuccessModal from '../components/BidSuccessModal.jsx';
 
 const formatPrice = (price) =>
     price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
@@ -14,6 +17,8 @@ function ListingPage() {
     const [listing, setListing] = useState(null);
     const [selectedPhoto, setSelectedPhoto] = useState(0);
     const [isPhotoViewerOpen, setIsPhotoViewerOpen] = useState(false);
+    const [isBidModalOpen, setIsBidModalOpen] = useState(false);
+    const [bidResult, setBidResult] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -25,6 +30,9 @@ function ListingPage() {
                 setLoading(true);
                 setError('');
                 setSelectedPhoto(0);
+                setIsPhotoViewerOpen(false);
+                setIsBidModalOpen(false);
+                setBidResult(null);
 
                 const response = await fetch(
                     `/api/listings/${encodeURIComponent(id)}`,
@@ -59,6 +67,64 @@ function ListingPage() {
         return () => controller.abort();
     }, [id]);
 
+// Refresh listing while the bid modal is open
+
+useEffect(() => {
+    if (!isBidModalOpen) return;
+
+    const controller = new AbortController();
+
+    let isRefreshing = false;
+
+    const refreshListing = async () => {
+
+        if (isRefreshing) return;
+
+        isRefreshing = true;
+
+        try {
+            const response = await fetch(
+                `/api/listings/${encodeURIComponent(id)}`,
+                {
+                    signal: controller.signal,
+                    cache: 'no-store'
+                }
+            );
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            if (!controller.signal.aborted) {
+                setListing(current =>
+                    current?.id === id ? data : current
+                );
+            }
+
+        } catch (err) {
+            if (!controller.signal.aborted) {
+                console.error(
+                    'Failed to refresh listing',
+                    err
+                );
+            }
+        } finally {
+            isRefreshing = false;
+        }
+    };
+
+    const interval = setInterval(
+        refreshListing,
+        3000
+    );
+
+    return () => {
+        clearInterval(interval);
+        controller.abort();
+    };
+
+}, [id, isBidModalOpen]);
+
     if (loading) {
         return <p>Loading listing...</p>;
     }
@@ -69,12 +135,48 @@ function ListingPage() {
 
     const photos = listing.photos || [];
 
+const handlePlaceBid = async (bidData) => {
+
+    const response = await fetch(
+        `/api/listings/${encodeURIComponent(listing.id)}/bids`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(bidData)
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || 'Failed to place bid'
+        );
+    }
+
+    // Update listing with the latest data
+
+    setListing(result.listing);
+
+    // Close the bid modal
+
+    setIsBidModalOpen(false);
+
+    // Open the success modal
+
+    setBidResult(result);
+};
+
     return (
         <main className={styles.container}>
 
             <div className={styles.breadcrumb}>
                 Home &gt; Marketplace &gt;{' '}
                 {listing.categoryPath.join(' > ')}
+
                 <span>
                     Listing #{listing.listingNumber}
                 </span>
@@ -86,34 +188,31 @@ function ListingPage() {
 
                 <section className={styles.gallery}>
 
-                    
-<div className={styles.mainPhoto}>
+                    <div className={styles.mainPhoto}>
 
-    {photos.length > 0 ? (
-        <button
-            type="button"
-            className={styles.mainPhotoButton}
-            onClick={() => setIsPhotoViewerOpen(true)}
-            aria-label="View all photos"
-        >
-            <img
-                src={photos[selectedPhoto]}
-                alt={listing.title}
-            />
+                        {photos.length > 0 ? (
+                            <button
+                                type="button"
+                                className={styles.mainPhotoButton}
+                                onClick={() => setIsPhotoViewerOpen(true)}
+                                aria-label="View all photos"
+                            >
+                                <img
+                                    src={photos[selectedPhoto]}
+                                    alt={listing.title}
+                                />
 
-            <span className={styles.photoCounter}>
-                {selectedPhoto + 1} of {photos.length}
-                {' · '}
-                View all photos
-            </span>
+                                <span className={styles.photoCounter}>
+                                    {selectedPhoto + 1} of {photos.length}
+                                    {' · '}
+                                    View all photos
+                                </span>
+                            </button>
+                        ) : (
+                            <p>No photos available</p>
+                        )}
 
-        </button>
-    ) : (
-        <p>No photos available</p>
-    )}
-
-</div>
-
+                    </div>
 
                     <div className={styles.thumbnails}>
                         {photos.map((photo, index) => (
@@ -142,6 +241,7 @@ function ListingPage() {
                 <section className={styles.listingPanel}>
 
                     <div className={styles.topActions}>
+
                         <button
                             className={styles.compareButton}
                             disabled
@@ -155,6 +255,7 @@ function ListingPage() {
                         >
                             Add to watchlist
                         </button>
+
                     </div>
 
                     <h1>{listing.title}</h1>
@@ -168,6 +269,7 @@ function ListingPage() {
                     <div className={styles.card}>
 
                         <div className={styles.bidHeading}>
+
                             <h3>Current bid</h3>
 
                             <span className={styles.reserve}>
@@ -175,17 +277,23 @@ function ListingPage() {
                                     ? 'Reserve met'
                                     : 'Reserve not met'}
                             </span>
+
                         </div>
 
-                        <h2>{formatPrice(listing.currentBid)}</h2>
+                        <h2>
+                            {formatPrice(listing.currentBid)}
+                        </h2>
 
                         <p className={styles.muted}>
                             {listing.bidCount} bids
                         </p>
 
+                        {/* Open Bid Modal */}
+
                         <button
+                            type="button"
                             className={styles.outlineButton}
-                            disabled
+                            onClick={() => setIsBidModalOpen(true)}
                         >
                             Place bid
                         </button>
@@ -211,6 +319,7 @@ function ListingPage() {
                     {/* Buy Now */}
 
                     <div className={styles.card}>
+
                         <h3>Buy Now</h3>
 
                         <h2>
@@ -218,6 +327,7 @@ function ListingPage() {
                         </h2>
 
                         <p className={styles.smallText}>
+
                             {listing.pickupAllowed
                                 ? `Pick up free from ${
                                     listing.location.suburb ||
@@ -230,6 +340,7 @@ function ListingPage() {
                                     listing.shippingCost
                                 )}`
                                 : 'Shipping unavailable'}
+
                         </p>
 
                         <button
@@ -238,6 +349,7 @@ function ListingPage() {
                         >
                             Buy Now
                         </button>
+
                     </div>
 
                     {/* Seller information */}
@@ -245,6 +357,7 @@ function ListingPage() {
                     <div className={styles.card}>
 
                         <div className={styles.seller}>
+
                             <div className={styles.avatar}>
                                 {listing.seller.name
                                     .slice(0, 2)
@@ -252,6 +365,7 @@ function ListingPage() {
                             </div>
 
                             <div>
+
                                 <strong>
                                     {listing.seller.name}
                                 </strong>
@@ -261,7 +375,9 @@ function ListingPage() {
                                     {' · '}
                                     {listing.seller.ratingsCount} ratings
                                 </p>
+
                             </div>
+
                         </div>
 
                         {listing.seller.verified && (
@@ -271,12 +387,16 @@ function ListingPage() {
                         )}
 
                         <p className={styles.muted}>
+
                             Member since{' '}
+
                             {new Date(
                                 listing.seller.memberSince
                             ).getFullYear()}
+
                             {' · '}
                             {listing.location.city}
+
                         </p>
 
                     </div>
@@ -344,15 +464,19 @@ function ListingPage() {
                 </details>
 
                 <details>
+
                     <summary>Shipping & pickup</summary>
+
                     <p>
                         Shipping: {formatPrice(listing.shippingCost)}
                     </p>
+
                     <p>
                         Pickup: {listing.pickupAllowed
                             ? 'Free'
                             : 'Unavailable'}
                     </p>
+
                 </details>
 
                 <details>
@@ -361,14 +485,63 @@ function ListingPage() {
                 </details>
 
             </section>
-<SimilarListings listingId={listing.id} />
-{isPhotoViewerOpen && (
-    <PhotoViewer
+
+{import.meta.env.DEV && (
+    <button
+        type="button"
+        className={styles.outlineButton}
+        onClick={() => {
+            const amount = Math.round(
+                (listing.currentBid + 1) * 100
+            ) / 100;
+
+            setBidResult({
+                preview: true,
+                listing: listing,
+                viewerStatus: 'leading',
+                bid: {
+                    amount: amount,
+                    delivery: 'pickup',
+                    shippingCost: 0,
+                    total: amount
+                }
+            });
+        }}
+    >
+        Preview Bid Success Modal
+    </button>
+)}
+
+            {/* Similar listings */}
+
+            <SimilarListings listingId={listing.id} />
+
+            {/* Photo Viewer */}
+
+            {isPhotoViewerOpen && (
+                <PhotoViewer
+                    key={listing.id}
+                    photos={photos}
+                    initialIndex={selectedPhoto}
+                    title={listing.title}
+                    onClose={() => setIsPhotoViewerOpen(false)}
+                />
+            )}
+
+            {/* Place a Bid Modal */}
+
+            {isBidModalOpen && (
+    <BidModal
         key={listing.id}
-        photos={photos}
-        initialIndex={selectedPhoto}
-        title={listing.title}
-        onClose={() => setIsPhotoViewerOpen(false)}
+        listing={listing}
+        onClose={() => setIsBidModalOpen(false)}
+        onSubmit={handlePlaceBid}
+    />
+)}
+{bidResult && (
+    <BidSuccessModal
+        result={bidResult}
+        onClose={() => setBidResult(null)}
     />
 )}
         </main>
