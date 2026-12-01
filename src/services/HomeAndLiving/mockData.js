@@ -49,3 +49,6 @@ export const featuredListings = [
 ];
 
 export const recentSearches = ['blue leather sofa'];
+
+// Shown in the header search dropdown before anything is typed (Figma 11A)
+export const suggestedSearches = ['sofa'];

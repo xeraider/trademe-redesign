@@ -116,9 +116,13 @@ const HomeAndLiving = () => {
             <ul className={styles.grid}>
               {listings.map((listing) => (
                 <li key={listing.id}>
-                  {/* TODO: swap for Sanzhar's ListingCard, passing `listing` */}
+                  {/* TODO: swap for the shared ListingCard once it exists, passing `listing.listing` */}
                   <Placeholder label="Listing card — owned by Sanzhar">
                     <span>{listing.title}</span>
+                    <span>{listing.price}</span>
+                    <span>{listing.location}</span>
+                    <span>{listing.closing}</span>
+                    {listing.href && <Link to={listing.href}>View listing</Link>}
                   </Placeholder>
                 </li>
               ))}
