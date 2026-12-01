@@ -27,15 +27,23 @@ function AuctionCard({ auction, selected, onToggle }) {
   );
 }
 
-const PopularAuctionsSection = ({ auctions, loading, error, compareIds, onToggleCompare }) => {
+const PopularAuctionsSection = ({
+  auctions,
+  loading,
+  error,
+  compareIds,
+  onToggleCompare,
+  title = 'Popular auctions',
+  className = '',
+}) => {
   const carouselRef = useRef(null);
   const scrollCarousel = (direction) => {
     carouselRef.current?.scrollBy({ left: direction * 275, behavior: 'smooth' });
   };
 
   return (
-    <section className={styles.auctionsSection} aria-labelledby="auctions-heading">
-      <h2 id="auctions-heading">Popular auctions</h2>
+    <section className={`${styles.auctionsSection} ${className}`} aria-label={title}>
+      <h2>{title}</h2>
       {loading && <p role="status">Loading auctions…</p>}
       {error && <p role="alert">Popular auctions could not be loaded. Please try again later.</p>}
       <div className={styles.carousel}>
