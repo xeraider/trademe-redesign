@@ -37,12 +37,14 @@
 }
 
 /* Center the cards when they all fit. Auto margins (not justify-content)
-   keep the first card reachable when the row overflows and scrolls. */
-.similar article:first-of-type {
+   keep the first card reachable when the row overflows and scrolls.
+   The carousel is the section's last child; each ListingCard sits in its
+   own wrapper div, so target the first/last wrapper. */
+.similar section > div:last-child > div:first-child {
   margin-left: auto;
 }
 
-.similar article:last-of-type {
+.similar section > div:last-child > div:last-child {
   margin-right: auto;
 }
 
