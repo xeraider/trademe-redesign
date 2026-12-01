@@ -7,29 +7,6 @@
   font-family: var(--font-body);
 }
 
-.breadcrumb {
-  display: flex;
-  height: 45px;
-  align-items: center;
-  padding: 0 48px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-  font-size: var(--text-14);
-}
-
-.breadcrumb a {
-  color: var(--color-text-placeholder);
-  text-decoration: none;
-}
-
-.breadcrumb a:hover {
-  color: var(--color-primary);
-}
-
-.breadcrumbMobile {
-  display: none;
-}
-
 .content {
   display: flex;
   flex-direction: column;
@@ -295,23 +272,6 @@
 }
 
 @media (max-width: 700px) {
-  .breadcrumb {
-    height: 39px;
-    padding: 0 var(--space-16);
-    border-top: 0;
-    border-bottom: 1px solid var(--color-border);
-    font-weight: var(--weight-medium);
-  }
-
-  .breadcrumbDesktop {
-    display: none;
-  }
-
-  .breadcrumbMobile {
-    display: block;
-    color: var(--color-primary) !important;
-  }
-
   .content {
     align-items: stretch;
     gap: var(--space-16);
