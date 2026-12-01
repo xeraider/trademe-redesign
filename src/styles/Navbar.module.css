@@ -55,12 +55,16 @@
 }
 
 .accountButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 83px;
   padding: 10px 20px;
   border-radius: var(--radius-pill);
   color: var(--color-surface);
   background: var(--color-primary);
   font-weight: var(--weight-semibold);
+  text-decoration: none;
 }
 
 .accountButton:first-of-type {
@@ -93,40 +97,40 @@
 
 @media (max-width: 700px) {
   .topBar {
-    height: 56px;
+    height: 64px;
     padding: 8px 16px;
   }
 
   .brand {
-    width: 100px;
-    height: 24px;
+    width: 120px;
+    height: 28px;
   }
 
   .accountNav {
-    gap: 6px;
+    gap: 4px;
   }
 
   .watchlist,
   .accountButton {
     display: flex;
     min-width: auto;
-    min-height: 35px;
+    min-height: 44px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 4px 8px;
+    gap: 3px;
+    padding: 2px 5px;
     border-radius: 0;
     color: var(--color-ink);
     background: transparent;
-    font-size: 6.3px;
+    font-size: 10px;
     font-weight: var(--weight-regular);
     line-height: normal;
     white-space: nowrap;
   }
 
   .watchlist {
-    width: 34px;
+    width: 48px;
     order: 0;
   }
 
@@ -145,18 +149,18 @@
   }
 
   .watchlist .navIcon {
-    width: 14.655px;
-    height: 10.579px;
+    width: 20px;
+    height: 20px;
   }
 
   .signupButton .navIcon {
-    width: 10.074px;
-    height: 13.222px;
+    width: 20px;
+    height: 20px;
   }
 
   .loginButton .navIcon {
-    width: 13.75px;
-    height: 14.75px;
+    width: 20px;
+    height: 20px;
   }
 
   .accountButton:first-of-type {
