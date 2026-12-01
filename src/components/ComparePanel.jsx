@@ -21,7 +21,7 @@ const ComparePanel = ({ auctions, compareIds }) => (
     </div>
     <Link
       className={`${styles.compareButton} ${compareIds.length < 2 ? styles.compareButtonDisabled : ''}`}
-      to="/comparisons"
+      to={`/comparisons?ids=${compareIds.map(encodeURIComponent).join(',')}`}
       aria-disabled={compareIds.length < 2}
       onClick={(event) => {
         if (compareIds.length < 2) event.preventDefault();

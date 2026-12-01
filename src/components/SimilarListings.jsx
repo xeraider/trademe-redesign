@@ -3,8 +3,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './SimilarListings.module.css';
 
+// sourceUrl (optional): any endpoint that returns an array of listings.
+// Defaults to the similar listings for `listingId`.
 function SimilarListings({
     listingId,
+    sourceUrl,
     selectedIds = [],
     onCompare,
     onCompareSelected
@@ -12,6 +15,9 @@ function SimilarListings({
     const [listings, setListings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    const endpoint = sourceUrl
+        ?? `/api/listings/${encodeURIComponent(listingId)}/similar`;
 
     useEffect(() => {
         const controller = new AbortController();
@@ -22,7 +28,7 @@ function SimilarListings({
                 setError('');
 
                 const response = await fetch(
-                    `/api/listings/${encodeURIComponent(listingId)}/similar`,
+                    endpoint,
                     { signal: controller.signal }
                 );
 
@@ -55,7 +61,7 @@ function SimilarListings({
 
         return () => controller.abort();
 
-    }, [listingId]);
+    }, [endpoint]);
 
     const formatClosingTime = (closesAt) => {
         const difference = new Date(closesAt) - Date.now();
