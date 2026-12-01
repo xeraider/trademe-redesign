@@ -9,8 +9,46 @@ import { placeBid } from '../services/bidService.js';
 import { buyNow } from '../services/purchaseService.js';
 import { makeOffer } from '../services/offerService.js';
 import { getViewerState } from '../services/viewerStatusService.js';
+import requireAuth from '../middleware/requireAuth.js';
+import User from '../models/User.js';
 
 const router = express.Router();
+
+
+// Get authenticated user when a session exists.
+// Public listings remain accessible to guests.
+
+const getOptionalUserId = async (req) => {
+
+    const userId = req.session?.userId;
+
+    if (!userId) {
+        return null;
+    }
+
+    try {
+
+        const user = await User.findById(userId)
+            .select('_id')
+            .lean();
+
+        return user
+            ? user._id.toString()
+            : null;
+
+    } catch (error) {
+
+        if (
+            error.name === 'CastError' &&
+            error.path === '_id'
+        ) {
+            return null;
+        }
+
+        throw error;
+    }
+};
+
 
 // Check Listings API
 
@@ -52,10 +90,12 @@ router.get('/:id', async (req, res, next) => {
 
         // Get current user's auction status
 
-        const viewerState = await getViewerState(
-            listing,
-            req.user?.id
-        );
+        const userId = await getOptionalUserId(req);
+
+const viewerState = await getViewerState(
+    listing,
+    userId
+);
 
         // Prevent caching personalised information
 
@@ -107,7 +147,7 @@ router.get('/:id/similar', async (req, res, next) => {
 
 // Place a bid on a listing
 
-router.post('/:id/bids', async (req, res, next) => {
+router.post('/:id/bids', requireAuth, async (req, res, next) => {
     try {
 
         // Require authenticated user
@@ -140,7 +180,7 @@ router.post('/:id/bids', async (req, res, next) => {
 
 // Buy a listing
 
-router.post('/:id/buy', async (req, res, next) => {
+router.post('/:id/buy', requireAuth, async (req, res, next) => {
     try {
 
         // Require authenticated user
@@ -179,7 +219,7 @@ router.post('/:id/buy', async (req, res, next) => {
 
 // Make an offer
 
-router.post('/:id/offers', async (req, res, next) => {
+router.post('/:id/offers', requireAuth, async (req, res, next) => {
     try {
 
         // Require authenticated user

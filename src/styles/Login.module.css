@@ -195,3 +195,27 @@
     border-radius: 0;
   }
 }
+
+
+/* Authentication error */
+
+.errorMessage {
+    margin: 0;
+    padding: 12px;
+
+    background: #fef0ef;
+    border: 1px solid #e2a2a2;
+    border-radius: var(--radius-lg);
+
+    color: #b91c1c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Login loading state */
+
+.primaryButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+

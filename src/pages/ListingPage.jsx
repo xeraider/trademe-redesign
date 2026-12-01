@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 
 import styles from './ListingPage.module.css';
 
@@ -26,6 +26,8 @@ function ListingPage() {
 
 function ListingDetails({ id }) {
 
+    const navigate = useNavigate();
+
     const [listing, setListing] = useState(null);
     const [selectedPhoto, setSelectedPhoto] = useState(0);
 
@@ -48,17 +50,31 @@ function ListingDetails({ id }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
+    // Authentication states
+
+    const [isCheckingAuth, setIsCheckingAuth] = useState(false);
+    const [authError, setAuthError] = useState('');
+
+    const authCheckRef = useRef(null);
+
     // Auction countdown
 
     const [now, setNow] = useState(() => Date.now());
 
-    // Prevent outdated GET requests from
-    // overwriting successful POST results
+    // Prevent outdated requests from overwriting new data
 
     const requestState = useRef({
         submitting: false,
         version: 0
     });
+
+    // Cancel authentication check when leaving the page
+
+    useEffect(() => {
+        return () => {
+            authCheckRef.current?.abort();
+        };
+    }, []);
 
     // Update auction countdown every second
 
@@ -116,6 +132,7 @@ function ListingDetails({ id }) {
                 const data = await response.json();
 
                 if (!controller.signal.aborted) {
+
                     setListing(data);
 
                     // Restore pending offer from Backend
@@ -257,6 +274,122 @@ function ListingDetails({ id }) {
         !auctionClosed &&
         new Date(listing.closesAt).getTime() - now <= 3600000;
 
+    // Redirect unauthenticated users to Login
+
+    const redirectToLogin = () => {
+
+        navigate('/login', {
+            state: {
+                returnTo: `/listings/${encodeURIComponent(id)}`
+            }
+        });
+    };
+
+    // Check authentication before opening a modal
+
+    const requireAuthentication = async (onAuthenticated) => {
+
+        if (authCheckRef.current) return;
+
+        if (
+            listing.status !== 'open' ||
+            new Date(listing.closesAt).getTime() <= Date.now()
+        ) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        authCheckRef.current = controller;
+
+        setIsCheckingAuth(true);
+        setAuthError('');
+
+        try {
+
+            const response = await fetch(
+                '/api/auth/me',
+                {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    signal: controller.signal
+                }
+            );
+
+            if (controller.signal.aborted) return;
+
+            // User is not logged in
+
+            if (response.status === 401) {
+                redirectToLogin();
+                return;
+            }
+
+            // Authentication server error
+
+            if (!response.ok) {
+                throw new Error(
+                    'Unable to verify your login. Please try again.'
+                );
+            }
+
+            const data = await response.json();
+
+            if (controller.signal.aborted) return;
+
+            if (!data.user?.id) {
+                throw new Error(
+                    'Unable to verify your account.'
+                );
+            }
+
+            // User is authenticated
+
+            onAuthenticated();
+
+        } catch (err) {
+
+            if (!controller.signal.aborted) {
+                setAuthError(
+                    err.message ||
+                    'Unable to verify your login'
+                );
+            }
+
+        } finally {
+
+            authCheckRef.current = null;
+
+            if (!controller.signal.aborted) {
+                setIsCheckingAuth(false);
+            }
+        }
+    };
+
+    // Authenticated modal actions
+
+    const openBidModal = () => {
+
+        requireAuthentication(() => {
+            setIsBidModalOpen(true);
+        });
+    };
+
+    const openBuyNowModal = () => {
+
+        requireAuthentication(() => {
+            setIsBuyNowModalOpen(true);
+        });
+    };
+
+    const openOfferModal = () => {
+
+        requireAuthentication(() => {
+            setIsOfferModalOpen(true);
+        });
+    };
+
     // Shared POST request function
 
     const postListingAction = async (action, data) => {
@@ -276,13 +409,31 @@ function ListingDetails({ id }) {
                 `/api/listings/${encodeURIComponent(listing.id)}/${action}`,
                 {
                     method: 'POST',
+
                     headers: {
                         'Content-Type': 'application/json'
                     },
+
                     credentials: 'same-origin',
+
                     body: JSON.stringify(data)
                 }
             );
+
+            // Session expired or user logged out
+
+            if (response.status === 401) {
+
+                setIsBidModalOpen(false);
+                setIsBuyNowModalOpen(false);
+                setIsOfferModalOpen(false);
+
+                redirectToLogin();
+
+                throw new Error(
+                    'Please log in to continue'
+                );
+            }
 
             const result = await response.json();
 
@@ -307,7 +458,9 @@ function ListingDetails({ id }) {
 
         if (!response.ok) {
             throw new Error(
-                result.message || 'Failed to place bid'
+                result.message ||
+                result.error ||
+                'Failed to place bid'
             );
         }
 
@@ -344,7 +497,7 @@ function ListingDetails({ id }) {
             setPurchaseResult({
                 success: false,
                 listing,
-                message: result.message
+                message: result.message || result.error
             });
 
             return;
@@ -355,6 +508,7 @@ function ListingDetails({ id }) {
         if (!response.ok) {
             throw new Error(
                 result.message ||
+                result.error ||
                 'Unable to complete purchase'
             );
         }
@@ -392,7 +546,9 @@ function ListingDetails({ id }) {
 
         if (!response.ok) {
             throw new Error(
-                result.message || 'Unable to send offer'
+                result.message ||
+                result.error ||
+                'Unable to send offer'
             );
         }
 
@@ -449,6 +605,7 @@ function ListingDetails({ id }) {
                     <div className={styles.mainPhoto}>
 
                         {photos.length > 0 ? (
+
                             <button
                                 type="button"
                                 className={styles.mainPhotoButton}
@@ -474,8 +631,11 @@ function ListingDetails({ id }) {
                                 </span>
 
                             </button>
+
                         ) : (
+
                             <p>No photos available</p>
+
                         )}
 
                     </div>
@@ -521,6 +681,7 @@ function ListingDetails({ id }) {
                     <div className={styles.topActions}>
 
                         <button
+                            type="button"
                             className={styles.compareButton}
                             disabled
                         >
@@ -528,6 +689,7 @@ function ListingDetails({ id }) {
                         </button>
 
                         <button
+                            type="button"
                             className={styles.outlineButton}
                             disabled
                         >
@@ -543,6 +705,32 @@ function ListingDetails({ id }) {
                     <p className={styles.muted}>
                         {listing.watchingCount} watching
                     </p>
+
+                    {/* Authentication error */}
+
+                    {authError && (
+
+                        <p
+                            className={styles.authError}
+                            role="alert"
+                        >
+                            {authError}
+                        </p>
+
+                    )}
+
+                    {/* Authentication loading state */}
+
+                    {isCheckingAuth && (
+
+                        <p
+                            className={styles.smallText}
+                            role="status"
+                        >
+                            Checking your login...
+                        </p>
+
+                    )}
 
                     {/* Current bid */}
 
@@ -596,15 +784,16 @@ function ListingDetails({ id }) {
                             listingStatus={listing.status}
                         />
 
-                        {/* Open Bid Modal */}
+                        {/* Authenticated Place Bid */}
 
                         <button
                             type="button"
                             className={styles.outlineButton}
-                            disabled={auctionClosed}
-                            onClick={() =>
-                                setIsBidModalOpen(true)
+                            disabled={
+                                auctionClosed ||
+                                isCheckingAuth
                             }
+                            onClick={openBidModal}
                         >
                             Place bid
                         </button>
@@ -655,11 +844,10 @@ function ListingDetails({ id }) {
                                     className={styles.outlineButton}
                                     disabled={
                                         auctionClosed ||
-                                        listing.buyNowPrice == null
+                                        listing.buyNowPrice == null ||
+                                        isCheckingAuth
                                     }
-                                    onClick={() =>
-                                        setIsOfferModalOpen(true)
-                                    }
+                                    onClick={openOfferModal}
                                 >
                                     Make an offer
                                 </button>
@@ -699,18 +887,17 @@ function ListingDetails({ id }) {
 
                         </p>
 
-                        {/* Open Buy Now Modal */}
+                        {/* Authenticated Buy Now */}
 
                         <button
                             type="button"
                             className={styles.primaryButton}
                             disabled={
                                 listing.buyNowPrice == null ||
-                                auctionClosed
+                                auctionClosed ||
+                                isCheckingAuth
                             }
-                            onClick={() =>
-                                setIsBuyNowModalOpen(true)
-                            }
+                            onClick={openBuyNowModal}
                         >
                             Buy Now
                         </button>
@@ -989,10 +1176,11 @@ function ListingDetails({ id }) {
                         setPurchaseResult(null)
                     }
                     onRetry={() => {
+
                         setPurchaseResult(null);
 
                         if (!auctionClosed) {
-                            setIsBuyNowModalOpen(true);
+                            openBuyNowModal();
                         }
                     }}
                 />
