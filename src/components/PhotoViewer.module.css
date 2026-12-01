@@ -1,0 +1,159 @@
+
+.dialog {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100dvh;
+
+    max-width: none;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    background: var(--color-ink);
+    color: var(--color-surface);
+
+    font-family: var(--font-body);
+    box-sizing: border-box;
+}
+
+.dialog::backdrop {
+    background: var(--color-ink);
+}
+
+.viewer {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 24px 40px;
+    box-sizing: border-box;
+}
+
+.topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 14px;
+}
+
+.closeButton {
+    min-height: 44px;
+    padding: 8px 20px;
+
+    background: transparent;
+    color: var(--color-surface);
+
+    border: 1px solid var(--color-surface);
+    border-radius: var(--radius-pill);
+
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.mainArea {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+
+    flex: 1;
+    min-height: 0;
+    gap: 24px;
+
+    padding: 24px 0;
+}
+
+.mainImage {
+    display: block;
+
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+
+    justify-self: center;
+
+    object-fit: contain;
+    border-radius: var(--radius-lg);
+}
+
+.arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--color-surface);
+
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.thumbnails {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    flex-shrink: 0;
+
+    padding: 8px 0 16px;
+    overflow-x: auto;
+}
+
+.thumbnail,
+.activeThumbnail {
+    width: 100px;
+    height: 75px;
+
+    padding: 0;
+    flex-shrink: 0;
+
+    border: 2px solid transparent;
+    border-radius: var(--radius-lg);
+
+    background: transparent;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.thumbnail {
+    opacity: 0.6;
+}
+
+.activeThumbnail {
+    opacity: 1;
+    border-color: var(--color-surface);
+}
+
+.thumbnails img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.closeButton:hover,
+.arrow:hover {
+    opacity: 0.8;
+}
+
+.thumbnail:hover {
+    opacity: 1;
+}
