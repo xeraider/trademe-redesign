@@ -2,10 +2,10 @@
 import chevronRight from '../../assets/HomeAndLiving/icon-chevron-right.svg';
 import styles from '../../styles/HomeAndLiving/CategoryOption.module.css';
 
-const CategoryOption = ({ label, onClick, selected = false }) => (
+const CategoryOption = ({ label, onClick, selected = false, className = '' }) => (
   <button
     type="button"
-    className={styles.option}
+    className={`${styles.option} ${className}`.trim()}
     aria-current={selected ? 'true' : undefined}
     onClick={onClick}
   >
