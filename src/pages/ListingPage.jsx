@@ -66,11 +66,16 @@ function ListingDetails({ id }) {
 
     const authCheckRef = useRef(null);
 
+    // Watchlist state
+
+    const [isUpdatingWatchlist, setIsUpdatingWatchlist] =
+        useState(false);
+
     // Auction countdown
 
     const [now, setNow] = useState(() => Date.now());
 
-    // Prevent outdated GET requests from overwriting POST results
+    // Prevent outdated GET requests from overwriting new data
 
     const requestState = useRef({
         submitting: false,
@@ -136,6 +141,9 @@ function ListingDetails({ id }) {
                 const data = await response.json();
 
                 if (!controller.signal.aborted) {
+
+                    // Restore listing and Watchlist status
+
                     setListing(data);
 
                     // Restore pending offer
@@ -418,9 +426,13 @@ function ListingDetails({ id }) {
     // Listing API actions
     // ==========================================
 
-    // Shared POST request function
+    // Shared POST, PUT and DELETE request function
 
-    const postListingAction = async (action, data) => {
+    const postListingAction = async (
+        action,
+        data,
+        method = 'POST'
+    ) => {
 
         if (requestState.current.submitting) {
             throw new Error(
@@ -436,16 +448,23 @@ function ListingDetails({ id }) {
             const response = await fetch(
                 `/api/listings/${encodeURIComponent(listing.id)}/${action}`,
                 {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    method,
+
+                    headers: data !== undefined
+                        ? {
+                            'Content-Type': 'application/json'
+                        }
+                        : undefined,
+
                     credentials: 'same-origin',
-                    body: JSON.stringify(data)
+
+                    body: data !== undefined
+                        ? JSON.stringify(data)
+                        : undefined
                 }
             );
 
-            // Session expired
+            // Session expired or user is not logged in
 
             if (response.status === 401) {
 
@@ -474,7 +493,71 @@ function ListingDetails({ id }) {
         }
     };
 
-    // Submit bid to Backend
+    // ==========================================
+    // Watchlist functionality
+    // ==========================================
+
+    const isWatching = Boolean(listing.isWatching);
+
+    // Add or remove listing from Watchlist
+
+    const handleWatchlist = async () => {
+
+        if (
+            isUpdatingWatchlist ||
+            requestState.current.submitting
+        ) {
+            return;
+        }
+
+        setIsUpdatingWatchlist(true);
+        setAuthError('');
+
+        try {
+
+            const method = isWatching
+                ? 'DELETE'
+                : 'PUT';
+
+            const { response, result } =
+                await postListingAction(
+                    'watchlist',
+                    undefined,
+                    method
+                );
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message ||
+                    result.error ||
+                    'Unable to update watchlist'
+                );
+            }
+
+            // Update Watchlist status and watching count
+
+            setListing(current => ({
+                ...current,
+                isWatching: result.isWatching,
+                watchingCount: result.watchingCount
+            }));
+
+        } catch (err) {
+
+            setAuthError(
+                err.message ||
+                'Unable to update watchlist'
+            );
+
+        } finally {
+
+            setIsUpdatingWatchlist(false);
+        }
+    };
+
+    // ==========================================
+    // Place Bid
+    // ==========================================
 
     const handlePlaceBid = async (bidData) => {
 
@@ -499,7 +582,9 @@ function ListingDetails({ id }) {
         setBidResult(result);
     };
 
-    // Submit Buy Now purchase
+    // ==========================================
+    // Buy Now
+    // ==========================================
 
     const handleBuyNow = async (purchaseData) => {
 
@@ -529,13 +614,14 @@ function ListingDetails({ id }) {
             );
         }
 
-        // Update listing status
+        // Update listing and preserve Watchlist status
 
-        setListing({
+        setListing(current => ({
+            ...current,
             ...result.listing,
             viewerStatus: result.viewerStatus,
             pendingOffer: null
-        });
+        }));
 
         setPendingOffer(null);
         setIsBuyNowModalOpen(false);
@@ -546,7 +632,9 @@ function ListingDetails({ id }) {
         });
     };
 
-    // Submit offer to Backend
+    // ==========================================
+    // Make an Offer
+    // ==========================================
 
     const handleMakeOffer = async (offerData) => {
 
@@ -671,6 +759,8 @@ function ListingDetails({ id }) {
 
                     <div className={styles.topActions}>
 
+                        {/* Compare button */}
+
                         <button
                             type="button"
                             className={styles.compareButton}
@@ -688,12 +778,27 @@ function ListingDetails({ id }) {
                                 : 'Compare'}
                         </button>
 
+                        {/* Watchlist button */}
+
                         <button
                             type="button"
-                            className={styles.outlineButton}
-                            disabled
+                            className={
+                                isWatching
+                                    ? styles.watchlistSelected
+                                    : styles.outlineButton
+                            }
+                            aria-pressed={isWatching}
+                            disabled={
+                                isUpdatingWatchlist ||
+                                isCheckingAuth
+                            }
+                            onClick={handleWatchlist}
                         >
-                            Add to watchlist
+                            {isUpdatingWatchlist
+                                ? 'Updating...'
+                                : isWatching
+                                    ? '✓ Added to watchlist'
+                                    : 'Add to watchlist'}
                         </button>
 
                     </div>
@@ -716,11 +821,16 @@ function ListingDetails({ id }) {
 
                     <h1>{listing.title}</h1>
 
-                    <p className={styles.muted}>
+                    {/* Live watching count */}
+
+                    <p
+                        className={styles.muted}
+                        aria-live="polite"
+                    >
                         {listing.watchingCount} watching
                     </p>
 
-                    {/* Authentication error */}
+                    {/* Authentication and Watchlist errors */}
 
                     {authError && (
 
@@ -871,6 +981,8 @@ function ListingDetails({ id }) {
                         <h2>
                             {formatPrice(listing.buyNowPrice)}
                         </h2>
+
+                        {/* Delivery information */}
 
                         <p className={styles.smallText}>
 
