@@ -1,0 +1,273 @@
+
+.container {
+    max-width: 1440px;
+    min-height: 60vh;
+
+    margin: 0 auto;
+    padding: 32px 48px 64px;
+
+    box-sizing: border-box;
+
+    color: var(--color-ink);
+    font-family: var(--font-body);
+}
+
+/* Breadcrumb */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    margin-bottom: 24px;
+
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.breadcrumb a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+/* Page heading */
+
+.heading {
+    margin-bottom: 28px;
+}
+
+.heading h1 {
+    margin: 0 0 12px;
+
+    font-size: 32px;
+    font-weight: var(--weight-semibold);
+}
+
+.heading p {
+    margin: 0;
+
+    font-size: 16px;
+    color: var(--color-text-muted);
+}
+
+/* Search and sorting */
+
+.toolbar {
+    display: flex;
+    align-items: flex-end;
+
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.searchGroup,
+.sortGroup {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.searchGroup {
+    flex: 1;
+    min-width: 0;
+}
+
+.sortGroup {
+    min-width: 220px;
+}
+
+.searchGroup label,
+.sortGroup label {
+    font-size: 14px;
+    font-weight: var(--weight-semibold);
+}
+
+.searchInput,
+.sortSelect {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 10px 16px;
+    box-sizing: border-box;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+
+    background: var(--color-surface);
+    color: var(--color-ink);
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.searchInput:focus,
+.sortSelect:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Results header */
+
+.resultsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.resultCount {
+    margin: 0;
+
+    font-size: 15px;
+    color: var(--color-text-muted);
+}
+
+.clearSearch {
+    min-height: 44px;
+
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.clearSearch:hover {
+    text-decoration: underline;
+}
+
+/* Listings grid */
+
+.grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 24px;
+}
+
+.cardWrapper {
+    min-width: 0;
+}
+
+/* Compare notice */
+
+.compareNotice {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    font-size: 14px;
+}
+
+/* Loading and error states */
+
+.message,
+.error {
+    padding: 24px 0;
+    text-align: center;
+}
+
+.error {
+    color: #b42318;
+}
+
+/* Empty state */
+
+.emptyState {
+    padding: 64px 24px;
+
+    text-align: center;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.emptyState h2 {
+    margin: 0 0 12px;
+}
+
+.emptyState p {
+    color: var(--color-text-muted);
+}
+
+.resetButton {
+    min-height: 44px;
+    padding: 10px 24px;
+
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-pill);
+
+    background: var(--color-primary);
+    color: white;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+
+    .container {
+        padding: 28px 32px 48px;
+    }
+
+    .grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 20px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .container {
+        padding: 20px 16px 40px;
+    }
+
+    .heading h1 {
+        font-size: 26px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 16px;
+    }
+
+    .sortGroup {
+        min-width: 0;
+    }
+
+    .grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}

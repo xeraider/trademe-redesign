@@ -327,3 +327,20 @@
     font-weight: var(--weight-semibold);
     color: var(--color-error, #b91c1c);
 }
+
+
+/* Authentication error */
+
+.authError {
+    margin: 12px 0;
+    padding: 12px;
+
+    background: #fef0ef;
+    border: 1px solid #e2a2a2;
+    border-radius: var(--radius-lg);
+
+    color: var(--color-error, #b91c1c);
+
+    font-size: 14px;
+    line-height: 1.5;
+}
