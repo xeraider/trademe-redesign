@@ -1,7 +1,7 @@
 // Data access for the Home & living page (Dan).
 // Returns mock data for now. Each function is async so the page won't need
 // to change when it switches to the real backend.
-import { categories, featuredListings, recentSearches } from './mockData.js';
+import { categories, featuredListings, recentSearches, suggestedSearches } from './mockData.js';
 
 // TODO: switch to fetch('/api/home-living/categories') once the route exists
 export async function getCategories() {
@@ -16,6 +16,11 @@ export async function getFeaturedListings() {
 // TODO: switch to fetch('/api/home-living/recent-searches') once the route exists
 export async function getRecentSearches() {
   return recentSearches;
+}
+
+// TODO: switch to fetch('/api/home-living/suggested-searches') once the route exists
+export async function getSuggestedSearches() {
+  return suggestedSearches;
 }
 
 // Flattens the category tree and returns categories whose label matches the

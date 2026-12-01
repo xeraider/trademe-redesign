@@ -1,0 +1,51 @@
+/* Header search dropdown: Figma Prototype 11A / 11B ("Georgia / Global search suggestions").
+   Tokens only; gaps marked TODO(token). */
+
+.panel {
+  position: absolute;
+  top: calc(100% + 2px + var(--space-8));
+  left: -2px; /* line up with the outside of the 2px focused field border */
+  right: -2px;
+  z-index: 20;
+  padding: 0 5px 11px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  /* TODO(token): Figma shadow is 0 5px 16px rgba(31,33,61,0.13); nearest token is --shadow-tray */
+  box-shadow: var(--shadow-tray);
+  overflow: hidden;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Divider between groups: inset 15px from the panel edge (5px padding + 10px) */
+.group + .group {
+  margin: 3px 10px 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-border-strong) 32%, transparent);
+}
+
+.group + .group .row {
+  margin: 0 -10px;
+  width: calc(100% + 20px);
+}
+
+.title {
+  margin: 0;
+  padding: 9px 10px 0;
+  font-size: var(--text-12);
+  font-weight: var(--weight-semibold);
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.group + .group .title {
+  padding: 4px 0 0;
+}
+
+/* Two classes so this beats CategoryOption's own 48px height */
+.panel .row {
+  height: 44px;
+}
