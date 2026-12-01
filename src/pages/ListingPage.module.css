@@ -312,3 +312,18 @@
 .offerPending p {
     margin: 0;
 }
+
+/* Auction countdown */
+
+.countdown {
+    margin: 12px 0;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.closingSoon {
+    margin: 12px 0;
+    font-size: 14px;
+    font-weight: var(--weight-semibold);
+    color: var(--color-error, #b91c1c);
+}

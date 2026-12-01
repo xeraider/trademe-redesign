@@ -8,25 +8,38 @@ import Listing from '../models/Listing.js';
 import { placeBid } from '../services/bidService.js';
 import { buyNow } from '../services/purchaseService.js';
 import { makeOffer } from '../services/offerService.js';
+import { getViewerState } from '../services/viewerStatusService.js';
 
 const router = express.Router();
 
+// Check Listings API
+
 router.get('/ping', (req, res) => {
-    res.json({ ok: true, feature: 'listings' });
+    res.json({
+        ok: true,
+        feature: 'listings'
+    });
 });
+
+// Get popular auctions
 
 router.get('/popular', async (req, res, next) => {
     try {
+
         const auctions = await getPopularAuctions();
+
         res.json({ auctions });
+
     } catch (err) {
         next(err);
     }
 });
 
-// Get a single listing by ID
+// Get a single listing by ID and viewer status
+
 router.get('/:id', async (req, res, next) => {
     try {
+
         const listing = await Listing.findOne({
             id: req.params.id
         }).select('-reservePrice -__v');
@@ -37,7 +50,26 @@ router.get('/:id', async (req, res, next) => {
             });
         }
 
-        res.status(200).json(listing);
+        // Get current user's auction status
+
+        const viewerState = await getViewerState(
+            listing,
+            req.user?.id
+        );
+
+        // Prevent caching personalised information
+
+        res.set(
+            'Cache-Control',
+            'private, no-store'
+        );
+
+        // Return listing and viewer information
+
+        res.status(200).json({
+            ...listing.toObject(),
+            ...viewerState
+        });
 
     } catch (err) {
         next(err);
@@ -45,8 +77,10 @@ router.get('/:id', async (req, res, next) => {
 });
 
 // Get similar listings
+
 router.get('/:id/similar', async (req, res, next) => {
     try {
+
         const listing = await Listing.findOne({
             id: req.params.id
         });
@@ -70,7 +104,6 @@ router.get('/:id/similar', async (req, res, next) => {
         next(err);
     }
 });
-
 
 // Place a bid on a listing
 
@@ -104,7 +137,6 @@ router.post('/:id/bids', async (req, res, next) => {
         next(err);
     }
 });
-
 
 // Buy a listing
 
@@ -145,11 +177,9 @@ router.post('/:id/buy', async (req, res, next) => {
     }
 });
 
-
 // Make an offer
 
 router.post('/:id/offers', async (req, res, next) => {
-
     try {
 
         // Require authenticated user
