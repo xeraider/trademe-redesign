@@ -14,6 +14,9 @@ import MakeOfferModal from '../components/MakeOfferModal.jsx';
 import OfferSubmittedModal from '../components/OfferSubmittedModal.jsx';
 import AuctionCountdown from '../components/AuctionCountdown.jsx';
 import AuctionStatus from '../components/AuctionStatus.jsx';
+import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
+
+import useCompare from '../hooks/useCompare.js';
 
 const formatPrice = (price) =>
     price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
@@ -27,6 +30,12 @@ function ListingPage() {
 function ListingDetails({ id }) {
 
     const navigate = useNavigate();
+
+    // Shared Compare Context
+
+    const { compareIds, toggleCompare } = useCompare();
+
+    // Listing states
 
     const [listing, setListing] = useState(null);
     const [selectedPhoto, setSelectedPhoto] = useState(0);
@@ -61,7 +70,7 @@ function ListingDetails({ id }) {
 
     const [now, setNow] = useState(() => Date.now());
 
-    // Prevent outdated requests from overwriting new data
+    // Prevent outdated GET requests from overwriting POST results
 
     const requestState = useRef({
         submitting: false,
@@ -76,28 +85,23 @@ function ListingDetails({ id }) {
         };
     }, []);
 
-    // Update auction countdown every second
+    // Update countdown every second
 
     useEffect(() => {
-
         const interval = setInterval(() => {
             setNow(Date.now());
         }, 1000);
 
         return () => clearInterval(interval);
-
     }, []);
 
     // Fetch listing details
 
     useEffect(() => {
-
         const controller = new AbortController();
 
         const fetchListing = async () => {
-
             try {
-
                 setLoading(true);
                 setError('');
                 setSelectedPhoto(0);
@@ -132,10 +136,9 @@ function ListingDetails({ id }) {
                 const data = await response.json();
 
                 if (!controller.signal.aborted) {
-
                     setListing(data);
 
-                    // Restore pending offer from Backend
+                    // Restore pending offer
 
                     setPendingOffer(
                         data.pendingOffer ?? null
@@ -143,13 +146,10 @@ function ListingDetails({ id }) {
                 }
 
             } catch (err) {
-
                 if (!controller.signal.aborted) {
                     setError(err.message);
                 }
-
             } finally {
-
                 if (!controller.signal.aborted) {
                     setLoading(false);
                 }
@@ -201,13 +201,12 @@ function ListingDetails({ id }) {
 
                 const data = await response.json();
 
-                // Ignore outdated requests
+                // Ignore outdated GET requests
 
                 if (
                     !controller.signal.aborted &&
                     !requestState.current.submitting &&
-                    requestVersion ===
-                        requestState.current.version
+                    requestVersion === requestState.current.version
                 ) {
 
                     setListing(current =>
@@ -262,19 +261,49 @@ function ListingDetails({ id }) {
 
     const photos = listing.photos || [];
 
-    // Check if auction is closed
+    // Auction status
 
     const auctionClosed =
         listing.status !== 'open' ||
         new Date(listing.closesAt).getTime() <= now;
 
-    // Check if auction is closing within one hour
-
     const closingSoon =
         !auctionClosed &&
         new Date(listing.closesAt).getTime() - now <= 3600000;
 
-    // Redirect unauthenticated users to Login
+    // ==========================================
+    // Compare functionality
+    // ==========================================
+
+    const isCompared =
+        compareIds.includes(listing.id);
+
+    const compareLimitReached =
+        compareIds.length >= 3;
+
+    // Add or remove listing from comparison
+
+    const handleCompare = (item) => {
+
+        if (!item?.id) return;
+
+        toggleCompare(item.id);
+    };
+
+    // Navigate to Comparisons page
+
+    const handleCompareSelected = () => {
+
+        if (compareIds.length < 2) return;
+
+        navigate('/comparisons');
+    };
+
+    // ==========================================
+    // Authentication functionality
+    // ==========================================
+
+    // Redirect unauthenticated users
 
     const redirectToLogin = () => {
 
@@ -285,7 +314,7 @@ function ListingDetails({ id }) {
         });
     };
 
-    // Check authentication before opening a modal
+    // Check authentication before opening modal
 
     const requireAuthentication = async (onAuthenticated) => {
 
@@ -325,8 +354,6 @@ function ListingDetails({ id }) {
                 redirectToLogin();
                 return;
             }
-
-            // Authentication server error
 
             if (!response.ok) {
                 throw new Error(
@@ -370,25 +397,26 @@ function ListingDetails({ id }) {
     // Authenticated modal actions
 
     const openBidModal = () => {
-
         requireAuthentication(() => {
             setIsBidModalOpen(true);
         });
     };
 
     const openBuyNowModal = () => {
-
         requireAuthentication(() => {
             setIsBuyNowModalOpen(true);
         });
     };
 
     const openOfferModal = () => {
-
         requireAuthentication(() => {
             setIsOfferModalOpen(true);
         });
     };
+
+    // ==========================================
+    // Listing API actions
+    // ==========================================
 
     // Shared POST request function
 
@@ -409,18 +437,15 @@ function ListingDetails({ id }) {
                 `/api/listings/${encodeURIComponent(listing.id)}/${action}`,
                 {
                     method: 'POST',
-
                     headers: {
                         'Content-Type': 'application/json'
                     },
-
                     credentials: 'same-origin',
-
                     body: JSON.stringify(data)
                 }
             );
 
-            // Session expired or user logged out
+            // Session expired
 
             if (response.status === 401) {
 
@@ -464,20 +489,13 @@ function ListingDetails({ id }) {
             );
         }
 
-        // Update listing and viewer status
-
         setListing(current => ({
             ...current,
             ...result.listing,
             viewerStatus: result.viewerStatus
         }));
 
-        // Close bid modal
-
         setIsBidModalOpen(false);
-
-        // Open bid success modal
-
         setBidResult(result);
     };
 
@@ -503,8 +521,6 @@ function ListingDetails({ id }) {
             return;
         }
 
-        // Other Backend errors
-
         if (!response.ok) {
             throw new Error(
                 result.message ||
@@ -513,7 +529,7 @@ function ListingDetails({ id }) {
             );
         }
 
-        // Update listing and viewer status
+        // Update listing status
 
         setListing({
             ...result.listing,
@@ -521,15 +537,8 @@ function ListingDetails({ id }) {
             pendingOffer: null
         });
 
-        // Clear pending offer state
-
         setPendingOffer(null);
-
-        // Close Buy Now modal
-
         setIsBuyNowModalOpen(false);
-
-        // Open purchase success modal
 
         setPurchaseResult({
             ...result,
@@ -567,16 +576,8 @@ function ListingDetails({ id }) {
             pendingOffer: result.offer
         }));
 
-        // Save pending offer
-
         setPendingOffer(result.offer);
-
-        // Close Make an Offer modal
-
         setIsOfferModalOpen(false);
-
-        // Open Offer Submitted modal
-
         setOfferResult(result);
     };
 
@@ -586,14 +587,12 @@ function ListingDetails({ id }) {
             {/* Breadcrumb */}
 
             <div className={styles.breadcrumb}>
-
                 Home &gt; Marketplace &gt;{' '}
                 {listing.categoryPath.join(' > ')}
 
                 <span>
                     Listing #{listing.listingNumber}
                 </span>
-
             </div>
 
             <div className={styles.mainLayout}>
@@ -614,22 +613,16 @@ function ListingDetails({ id }) {
                                 }
                                 aria-label="View all photos"
                             >
-
                                 <img
                                     src={photos[selectedPhoto]}
                                     alt={listing.title}
                                 />
 
                                 <span className={styles.photoCounter}>
-
                                     {selectedPhoto + 1} of {photos.length}
-
                                     {' · '}
-
                                     View all photos
-
                                 </span>
-
                             </button>
 
                         ) : (
@@ -658,12 +651,10 @@ function ListingDetails({ id }) {
                                     setSelectedPhoto(index)
                                 }
                             >
-
                                 <img
                                     src={photo}
                                     alt={`Photo ${index + 1}`}
                                 />
-
                             </button>
 
                         ))}
@@ -683,9 +674,18 @@ function ListingDetails({ id }) {
                         <button
                             type="button"
                             className={styles.compareButton}
-                            disabled
+                            aria-pressed={isCompared}
+                            disabled={
+                                compareLimitReached &&
+                                !isCompared
+                            }
+                            onClick={() =>
+                                handleCompare(listing)
+                            }
                         >
-                            Compare
+                            {isCompared
+                                ? '✓ Selected'
+                                : 'Compare'}
                         </button>
 
                         <button
@@ -697,6 +697,20 @@ function ListingDetails({ id }) {
                         </button>
 
                     </div>
+
+                    {/* Compare selection information */}
+
+                    {compareIds.length > 0 && (
+
+                        <p
+                            className={styles.smallText}
+                            role="status"
+                        >
+                            {compareIds.length} of 3 items selected
+                            for comparison.
+                        </p>
+
+                    )}
 
                     {/* Listing title */}
 
@@ -741,11 +755,9 @@ function ListingDetails({ id }) {
                             <h3>Current bid</h3>
 
                             <span className={styles.reserve}>
-
                                 {listing.reserveMet
                                     ? 'Reserve met'
                                     : 'Reserve not met'}
-
                             </span>
 
                         </div>
@@ -767,13 +779,11 @@ function ListingDetails({ id }) {
                                     : styles.countdown
                             }
                         >
-
                             <AuctionCountdown
                                 closesAt={listing.closesAt}
                                 status={listing.status}
                                 now={now}
                             />
-
                         </div>
 
                         {/* Personal auction status */}
@@ -784,7 +794,7 @@ function ListingDetails({ id }) {
                             listingStatus={listing.status}
                         />
 
-                        {/* Authenticated Place Bid */}
+                        {/* Place bid */}
 
                         <button
                             type="button"
@@ -810,16 +820,12 @@ function ListingDetails({ id }) {
                                 <strong>Offer pending</strong>
 
                                 <p>
-
                                     Your offer of{' '}
-
                                     {formatPrice(
                                         pendingOffer.amount
                                     )}
-
                                     {' '}is waiting for the seller's
                                     response.
-
                                 </p>
 
                             </div>
@@ -833,10 +839,8 @@ function ListingDetails({ id }) {
                             <>
 
                                 <p className={styles.smallText}>
-
                                     The seller is open to offers
                                     on this listing.
-
                                 </p>
 
                                 <button
@@ -868,8 +872,6 @@ function ListingDetails({ id }) {
                             {formatPrice(listing.buyNowPrice)}
                         </h2>
 
-                        {/* Delivery information */}
-
                         <p className={styles.smallText}>
 
                             {listing.pickupAllowed
@@ -886,8 +888,6 @@ function ListingDetails({ id }) {
                                 : 'Shipping unavailable'}
 
                         </p>
-
-                        {/* Authenticated Buy Now */}
 
                         <button
                             type="button"
@@ -911,11 +911,9 @@ function ListingDetails({ id }) {
                         <div className={styles.seller}>
 
                             <div className={styles.avatar}>
-
                                 {listing.seller.name
                                     .slice(0, 2)
                                     .toUpperCase()}
-
                             </div>
 
                             <div>
@@ -925,27 +923,19 @@ function ListingDetails({ id }) {
                                 </strong>
 
                                 <p className={styles.muted}>
-
                                     {listing.seller.rating}% positive
-
                                     {' · '}
-
                                     {listing.seller.ratingsCount} ratings
-
                                 </p>
 
                             </div>
 
                         </div>
 
-                        {/* Seller verification */}
-
                         {listing.seller.verified && (
 
                             <p className={styles.verified}>
-
                                 ✓ Address and phone verified
-
                             </p>
 
                         )}
@@ -975,50 +965,34 @@ function ListingDetails({ id }) {
             <section className={styles.keyDetails}>
 
                 <div>
-
                     <small>Condition</small>
-
                     <strong>
                         {listing.condition}
                     </strong>
-
                 </div>
 
                 <div>
-
                     <small>Location</small>
-
                     <strong>
-
                         {listing.location.suburb ||
                             listing.location.city}
-
                     </strong>
-
                 </div>
 
                 <div>
-
                     <small>Pickup</small>
-
                     <strong>
-
                         {listing.pickupAllowed
                             ? 'Allowed'
                             : 'Unavailable'}
-
                     </strong>
-
                 </div>
 
                 <div>
-
                     <small>Shipping</small>
-
                     <strong>
                         {formatPrice(listing.shippingCost)}
                     </strong>
-
                 </div>
 
             </section>
@@ -1027,85 +1001,62 @@ function ListingDetails({ id }) {
 
             <section className={styles.details}>
 
-                {/* Description */}
-
                 <details open>
-
                     <summary>Description</summary>
-
                     <p>{listing.description}</p>
-
                 </details>
 
-                {/* Item details */}
-
                 <details>
-
                     <summary>Item details</summary>
 
                     <p>Colour: {listing.colour}</p>
-
                     <p>Material: {listing.material}</p>
-
                     <p>Size: {listing.size}</p>
-
                     <p>Dimensions: {listing.dimensions}</p>
-
                 </details>
 
-                {/* Seller information */}
-
                 <details>
-
                     <summary>Seller information</summary>
 
                     <p>{listing.seller.name}</p>
-
                     <p>{listing.seller.rating}% positive</p>
-
                 </details>
 
-                {/* Shipping and pickup */}
-
                 <details>
-
                     <summary>Shipping & pickup</summary>
 
                     <p>
-
                         Shipping: {formatPrice(
                             listing.shippingCost
                         )}
-
                     </p>
 
                     <p>
-
                         Pickup: {listing.pickupAllowed
                             ? 'Free'
                             : 'Unavailable'}
-
                     </p>
-
                 </details>
 
-                {/* Questions and answers */}
-
                 <details>
-
                     <summary>Questions & answers</summary>
-
                     <p>No questions available yet.</p>
-
                 </details>
 
             </section>
 
-            {/* Similar listings */}
+            {/* Similar Listings */}
 
             <SimilarListings
                 listingId={listing.id}
+                selectedIds={compareIds}
+                onCompare={handleCompare}
+                onCompareSelected={handleCompareSelected}
             />
+
+            {/* Shared Compare Tray */}
+
+            <ListingCompareTray />
 
             {/* Photo Viewer */}
 
