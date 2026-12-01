@@ -1,0 +1,10 @@
+/* Comparisons page: Figma page 13:16569 (empty state 502 mobile / 503 desktop).
+   Tokens only. Section-specific styles live in styles/Comparisons/. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
