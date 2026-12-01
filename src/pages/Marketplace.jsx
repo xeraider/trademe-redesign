@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
+import Breadcrumb from '../components/Breadcrumb.jsx';
 import PopularAuctionsSection from '../components/PopularAuctionsSection.jsx';
 import useCompare from '../hooks/useCompare.js';
 import usePopularAuctions from '../hooks/usePopularAuctions.js';
@@ -58,10 +59,7 @@ const Marketplace = () => {
 
   return (
     <main className={styles.page}>
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link className={styles.breadcrumbDesktop} to="/">Home</Link>
-        <Link className={styles.breadcrumbMobile} to="/">‹&nbsp; Back to home</Link>
-      </nav>
+      <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Marketplace' }]} />
 
       <section className={styles.content} aria-labelledby="marketplace-heading">
         <h1 className={styles.title} id="marketplace-heading">Shop new and used items</h1>
