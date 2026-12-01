@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 
 import styles from './ListingPage.module.css';
 
@@ -14,6 +14,9 @@ import MakeOfferModal from '../components/MakeOfferModal.jsx';
 import OfferSubmittedModal from '../components/OfferSubmittedModal.jsx';
 import AuctionCountdown from '../components/AuctionCountdown.jsx';
 import AuctionStatus from '../components/AuctionStatus.jsx';
+import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
+
+import useCompare from '../hooks/useCompare.js';
 
 const formatPrice = (price) =>
     price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
@@ -25,6 +28,14 @@ function ListingPage() {
 }
 
 function ListingDetails({ id }) {
+
+    const navigate = useNavigate();
+
+    // Shared Compare Context
+
+    const { compareIds, toggleCompare } = useCompare();
+
+    // Listing states
 
     const [listing, setListing] = useState(null);
     const [selectedPhoto, setSelectedPhoto] = useState(0);
@@ -48,40 +59,54 @@ function ListingDetails({ id }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
+    // Authentication states
+
+    const [isCheckingAuth, setIsCheckingAuth] = useState(false);
+    const [authError, setAuthError] = useState('');
+
+    const authCheckRef = useRef(null);
+
+    // Watchlist state
+
+    const [isUpdatingWatchlist, setIsUpdatingWatchlist] =
+        useState(false);
+
     // Auction countdown
 
     const [now, setNow] = useState(() => Date.now());
 
-    // Prevent outdated GET requests from
-    // overwriting successful POST results
+    // Prevent outdated GET requests from overwriting new data
 
     const requestState = useRef({
         submitting: false,
         version: 0
     });
 
-    // Update auction countdown every second
+    // Cancel authentication check when leaving the page
 
     useEffect(() => {
+        return () => {
+            authCheckRef.current?.abort();
+        };
+    }, []);
 
+    // Update countdown every second
+
+    useEffect(() => {
         const interval = setInterval(() => {
             setNow(Date.now());
         }, 1000);
 
         return () => clearInterval(interval);
-
     }, []);
 
     // Fetch listing details
 
     useEffect(() => {
-
         const controller = new AbortController();
 
         const fetchListing = async () => {
-
             try {
-
                 setLoading(true);
                 setError('');
                 setSelectedPhoto(0);
@@ -116,9 +141,12 @@ function ListingDetails({ id }) {
                 const data = await response.json();
 
                 if (!controller.signal.aborted) {
+
+                    // Restore listing and Watchlist status
+
                     setListing(data);
 
-                    // Restore pending offer from Backend
+                    // Restore pending offer
 
                     setPendingOffer(
                         data.pendingOffer ?? null
@@ -126,13 +154,10 @@ function ListingDetails({ id }) {
                 }
 
             } catch (err) {
-
                 if (!controller.signal.aborted) {
                     setError(err.message);
                 }
-
             } finally {
-
                 if (!controller.signal.aborted) {
                     setLoading(false);
                 }
@@ -184,13 +209,12 @@ function ListingDetails({ id }) {
 
                 const data = await response.json();
 
-                // Ignore outdated requests
+                // Ignore outdated GET requests
 
                 if (
                     !controller.signal.aborted &&
                     !requestState.current.submitting &&
-                    requestVersion ===
-                        requestState.current.version
+                    requestVersion === requestState.current.version
                 ) {
 
                     setListing(current =>
@@ -245,21 +269,170 @@ function ListingDetails({ id }) {
 
     const photos = listing.photos || [];
 
-    // Check if auction is closed
+    // Auction status
 
     const auctionClosed =
         listing.status !== 'open' ||
         new Date(listing.closesAt).getTime() <= now;
 
-    // Check if auction is closing within one hour
-
     const closingSoon =
         !auctionClosed &&
         new Date(listing.closesAt).getTime() - now <= 3600000;
 
-    // Shared POST request function
+    // ==========================================
+    // Compare functionality
+    // ==========================================
 
-    const postListingAction = async (action, data) => {
+    const isCompared =
+        compareIds.includes(listing.id);
+
+    const compareLimitReached =
+        compareIds.length >= 3;
+
+    // Add or remove listing from comparison
+
+    const handleCompare = (item) => {
+
+        if (!item?.id) return;
+
+        toggleCompare(item.id);
+    };
+
+    // Navigate to Comparisons page
+
+    const handleCompareSelected = () => {
+
+        if (compareIds.length < 2) return;
+
+        navigate('/comparisons');
+    };
+
+    // ==========================================
+    // Authentication functionality
+    // ==========================================
+
+    // Redirect unauthenticated users
+
+    const redirectToLogin = () => {
+
+        navigate('/login', {
+            state: {
+                returnTo: `/listings/${encodeURIComponent(id)}`
+            }
+        });
+    };
+
+    // Check authentication before opening modal
+
+    const requireAuthentication = async (onAuthenticated) => {
+
+        if (authCheckRef.current) return;
+
+        if (
+            listing.status !== 'open' ||
+            new Date(listing.closesAt).getTime() <= Date.now()
+        ) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        authCheckRef.current = controller;
+
+        setIsCheckingAuth(true);
+        setAuthError('');
+
+        try {
+
+            const response = await fetch(
+                '/api/auth/me',
+                {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    signal: controller.signal
+                }
+            );
+
+            if (controller.signal.aborted) return;
+
+            // User is not logged in
+
+            if (response.status === 401) {
+                redirectToLogin();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    'Unable to verify your login. Please try again.'
+                );
+            }
+
+            const data = await response.json();
+
+            if (controller.signal.aborted) return;
+
+            if (!data.user?.id) {
+                throw new Error(
+                    'Unable to verify your account.'
+                );
+            }
+
+            // User is authenticated
+
+            onAuthenticated();
+
+        } catch (err) {
+
+            if (!controller.signal.aborted) {
+                setAuthError(
+                    err.message ||
+                    'Unable to verify your login'
+                );
+            }
+
+        } finally {
+
+            authCheckRef.current = null;
+
+            if (!controller.signal.aborted) {
+                setIsCheckingAuth(false);
+            }
+        }
+    };
+
+    // Authenticated modal actions
+
+    const openBidModal = () => {
+        requireAuthentication(() => {
+            setIsBidModalOpen(true);
+        });
+    };
+
+    const openBuyNowModal = () => {
+        requireAuthentication(() => {
+            setIsBuyNowModalOpen(true);
+        });
+    };
+
+    const openOfferModal = () => {
+        requireAuthentication(() => {
+            setIsOfferModalOpen(true);
+        });
+    };
+
+    // ==========================================
+    // Listing API actions
+    // ==========================================
+
+    // Shared POST, PUT and DELETE request function
+
+    const postListingAction = async (
+        action,
+        data,
+        method = 'POST'
+    ) => {
 
         if (requestState.current.submitting) {
             throw new Error(
@@ -275,14 +448,36 @@ function ListingDetails({ id }) {
             const response = await fetch(
                 `/api/listings/${encodeURIComponent(listing.id)}/${action}`,
                 {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    method,
+
+                    headers: data !== undefined
+                        ? {
+                            'Content-Type': 'application/json'
+                        }
+                        : undefined,
+
                     credentials: 'same-origin',
-                    body: JSON.stringify(data)
+
+                    body: data !== undefined
+                        ? JSON.stringify(data)
+                        : undefined
                 }
             );
+
+            // Session expired or user is not logged in
+
+            if (response.status === 401) {
+
+                setIsBidModalOpen(false);
+                setIsBuyNowModalOpen(false);
+                setIsOfferModalOpen(false);
+
+                redirectToLogin();
+
+                throw new Error(
+                    'Please log in to continue'
+                );
+            }
 
             const result = await response.json();
 
@@ -298,7 +493,71 @@ function ListingDetails({ id }) {
         }
     };
 
-    // Submit bid to Backend
+    // ==========================================
+    // Watchlist functionality
+    // ==========================================
+
+    const isWatching = Boolean(listing.isWatching);
+
+    // Add or remove listing from Watchlist
+
+    const handleWatchlist = async () => {
+
+        if (
+            isUpdatingWatchlist ||
+            requestState.current.submitting
+        ) {
+            return;
+        }
+
+        setIsUpdatingWatchlist(true);
+        setAuthError('');
+
+        try {
+
+            const method = isWatching
+                ? 'DELETE'
+                : 'PUT';
+
+            const { response, result } =
+                await postListingAction(
+                    'watchlist',
+                    undefined,
+                    method
+                );
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message ||
+                    result.error ||
+                    'Unable to update watchlist'
+                );
+            }
+
+            // Update Watchlist status and watching count
+
+            setListing(current => ({
+                ...current,
+                isWatching: result.isWatching,
+                watchingCount: result.watchingCount
+            }));
+
+        } catch (err) {
+
+            setAuthError(
+                err.message ||
+                'Unable to update watchlist'
+            );
+
+        } finally {
+
+            setIsUpdatingWatchlist(false);
+        }
+    };
+
+    // ==========================================
+    // Place Bid
+    // ==========================================
 
     const handlePlaceBid = async (bidData) => {
 
@@ -307,11 +566,11 @@ function ListingDetails({ id }) {
 
         if (!response.ok) {
             throw new Error(
-                result.message || 'Failed to place bid'
+                result.message ||
+                result.error ||
+                'Failed to place bid'
             );
         }
-
-        // Update listing and viewer status
 
         setListing(current => ({
             ...current,
@@ -319,16 +578,13 @@ function ListingDetails({ id }) {
             viewerStatus: result.viewerStatus
         }));
 
-        // Close bid modal
-
         setIsBidModalOpen(false);
-
-        // Open bid success modal
-
         setBidResult(result);
     };
 
-    // Submit Buy Now purchase
+    // ==========================================
+    // Buy Now
+    // ==========================================
 
     const handleBuyNow = async (purchaseData) => {
 
@@ -344,38 +600,31 @@ function ListingDetails({ id }) {
             setPurchaseResult({
                 success: false,
                 listing,
-                message: result.message
+                message: result.message || result.error
             });
 
             return;
         }
 
-        // Other Backend errors
-
         if (!response.ok) {
             throw new Error(
                 result.message ||
+                result.error ||
                 'Unable to complete purchase'
             );
         }
 
-        // Update listing and viewer status
+        // Update listing and preserve Watchlist status
 
-        setListing({
+        setListing(current => ({
+            ...current,
             ...result.listing,
             viewerStatus: result.viewerStatus,
             pendingOffer: null
-        });
-
-        // Clear pending offer state
+        }));
 
         setPendingOffer(null);
-
-        // Close Buy Now modal
-
         setIsBuyNowModalOpen(false);
-
-        // Open purchase success modal
 
         setPurchaseResult({
             ...result,
@@ -383,7 +632,9 @@ function ListingDetails({ id }) {
         });
     };
 
-    // Submit offer to Backend
+    // ==========================================
+    // Make an Offer
+    // ==========================================
 
     const handleMakeOffer = async (offerData) => {
 
@@ -392,7 +643,9 @@ function ListingDetails({ id }) {
 
         if (!response.ok) {
             throw new Error(
-                result.message || 'Unable to send offer'
+                result.message ||
+                result.error ||
+                'Unable to send offer'
             );
         }
 
@@ -411,16 +664,8 @@ function ListingDetails({ id }) {
             pendingOffer: result.offer
         }));
 
-        // Save pending offer
-
         setPendingOffer(result.offer);
-
-        // Close Make an Offer modal
-
         setIsOfferModalOpen(false);
-
-        // Open Offer Submitted modal
-
         setOfferResult(result);
     };
 
@@ -430,14 +675,12 @@ function ListingDetails({ id }) {
             {/* Breadcrumb */}
 
             <div className={styles.breadcrumb}>
-
                 Home &gt; Marketplace &gt;{' '}
                 {listing.categoryPath.join(' > ')}
 
                 <span>
                     Listing #{listing.listingNumber}
                 </span>
-
             </div>
 
             <div className={styles.mainLayout}>
@@ -449,6 +692,7 @@ function ListingDetails({ id }) {
                     <div className={styles.mainPhoto}>
 
                         {photos.length > 0 ? (
+
                             <button
                                 type="button"
                                 className={styles.mainPhotoButton}
@@ -457,25 +701,22 @@ function ListingDetails({ id }) {
                                 }
                                 aria-label="View all photos"
                             >
-
                                 <img
                                     src={photos[selectedPhoto]}
                                     alt={listing.title}
                                 />
 
                                 <span className={styles.photoCounter}>
-
                                     {selectedPhoto + 1} of {photos.length}
-
                                     {' · '}
-
                                     View all photos
-
                                 </span>
-
                             </button>
+
                         ) : (
+
                             <p>No photos available</p>
+
                         )}
 
                     </div>
@@ -498,12 +739,10 @@ function ListingDetails({ id }) {
                                     setSelectedPhoto(index)
                                 }
                             >
-
                                 <img
                                     src={photo}
                                     alt={`Photo ${index + 1}`}
                                 />
-
                             </button>
 
                         ))}
@@ -520,29 +759,102 @@ function ListingDetails({ id }) {
 
                     <div className={styles.topActions}>
 
-                        <button
-                            className={styles.compareButton}
-                            disabled
-                        >
-                            Compare
-                        </button>
+                        {/* Compare button */}
 
                         <button
-                            className={styles.outlineButton}
-                            disabled
+                            type="button"
+                            className={styles.compareButton}
+                            aria-pressed={isCompared}
+                            disabled={
+                                compareLimitReached &&
+                                !isCompared
+                            }
+                            onClick={() =>
+                                handleCompare(listing)
+                            }
                         >
-                            Add to watchlist
+                            {isCompared
+                                ? '✓ Selected'
+                                : 'Compare'}
+                        </button>
+
+                        {/* Watchlist button */}
+
+                        <button
+                            type="button"
+                            className={
+                                isWatching
+                                    ? styles.watchlistSelected
+                                    : styles.outlineButton
+                            }
+                            aria-pressed={isWatching}
+                            disabled={
+                                isUpdatingWatchlist ||
+                                isCheckingAuth
+                            }
+                            onClick={handleWatchlist}
+                        >
+                            {isUpdatingWatchlist
+                                ? 'Updating...'
+                                : isWatching
+                                    ? '✓ Added to watchlist'
+                                    : 'Add to watchlist'}
                         </button>
 
                     </div>
+
+                    {/* Compare selection information */}
+
+                    {compareIds.length > 0 && (
+
+                        <p
+                            className={styles.smallText}
+                            role="status"
+                        >
+                            {compareIds.length} of 3 items selected
+                            for comparison.
+                        </p>
+
+                    )}
 
                     {/* Listing title */}
 
                     <h1>{listing.title}</h1>
 
-                    <p className={styles.muted}>
+                    {/* Live watching count */}
+
+                    <p
+                        className={styles.muted}
+                        aria-live="polite"
+                    >
                         {listing.watchingCount} watching
                     </p>
+
+                    {/* Authentication and Watchlist errors */}
+
+                    {authError && (
+
+                        <p
+                            className={styles.authError}
+                            role="alert"
+                        >
+                            {authError}
+                        </p>
+
+                    )}
+
+                    {/* Authentication loading state */}
+
+                    {isCheckingAuth && (
+
+                        <p
+                            className={styles.smallText}
+                            role="status"
+                        >
+                            Checking your login...
+                        </p>
+
+                    )}
 
                     {/* Current bid */}
 
@@ -553,11 +865,9 @@ function ListingDetails({ id }) {
                             <h3>Current bid</h3>
 
                             <span className={styles.reserve}>
-
                                 {listing.reserveMet
                                     ? 'Reserve met'
                                     : 'Reserve not met'}
-
                             </span>
 
                         </div>
@@ -579,13 +889,11 @@ function ListingDetails({ id }) {
                                     : styles.countdown
                             }
                         >
-
                             <AuctionCountdown
                                 closesAt={listing.closesAt}
                                 status={listing.status}
                                 now={now}
                             />
-
                         </div>
 
                         {/* Personal auction status */}
@@ -596,15 +904,16 @@ function ListingDetails({ id }) {
                             listingStatus={listing.status}
                         />
 
-                        {/* Open Bid Modal */}
+                        {/* Place bid */}
 
                         <button
                             type="button"
                             className={styles.outlineButton}
-                            disabled={auctionClosed}
-                            onClick={() =>
-                                setIsBidModalOpen(true)
+                            disabled={
+                                auctionClosed ||
+                                isCheckingAuth
                             }
+                            onClick={openBidModal}
                         >
                             Place bid
                         </button>
@@ -621,16 +930,12 @@ function ListingDetails({ id }) {
                                 <strong>Offer pending</strong>
 
                                 <p>
-
                                     Your offer of{' '}
-
                                     {formatPrice(
                                         pendingOffer.amount
                                     )}
-
                                     {' '}is waiting for the seller's
                                     response.
-
                                 </p>
 
                             </div>
@@ -644,10 +949,8 @@ function ListingDetails({ id }) {
                             <>
 
                                 <p className={styles.smallText}>
-
                                     The seller is open to offers
                                     on this listing.
-
                                 </p>
 
                                 <button
@@ -655,11 +958,10 @@ function ListingDetails({ id }) {
                                     className={styles.outlineButton}
                                     disabled={
                                         auctionClosed ||
-                                        listing.buyNowPrice == null
+                                        listing.buyNowPrice == null ||
+                                        isCheckingAuth
                                     }
-                                    onClick={() =>
-                                        setIsOfferModalOpen(true)
-                                    }
+                                    onClick={openOfferModal}
                                 >
                                     Make an offer
                                 </button>
@@ -699,18 +1001,15 @@ function ListingDetails({ id }) {
 
                         </p>
 
-                        {/* Open Buy Now Modal */}
-
                         <button
                             type="button"
                             className={styles.primaryButton}
                             disabled={
                                 listing.buyNowPrice == null ||
-                                auctionClosed
+                                auctionClosed ||
+                                isCheckingAuth
                             }
-                            onClick={() =>
-                                setIsBuyNowModalOpen(true)
-                            }
+                            onClick={openBuyNowModal}
                         >
                             Buy Now
                         </button>
@@ -724,11 +1023,9 @@ function ListingDetails({ id }) {
                         <div className={styles.seller}>
 
                             <div className={styles.avatar}>
-
                                 {listing.seller.name
                                     .slice(0, 2)
                                     .toUpperCase()}
-
                             </div>
 
                             <div>
@@ -738,27 +1035,19 @@ function ListingDetails({ id }) {
                                 </strong>
 
                                 <p className={styles.muted}>
-
                                     {listing.seller.rating}% positive
-
                                     {' · '}
-
                                     {listing.seller.ratingsCount} ratings
-
                                 </p>
 
                             </div>
 
                         </div>
 
-                        {/* Seller verification */}
-
                         {listing.seller.verified && (
 
                             <p className={styles.verified}>
-
                                 ✓ Address and phone verified
-
                             </p>
 
                         )}
@@ -788,50 +1077,34 @@ function ListingDetails({ id }) {
             <section className={styles.keyDetails}>
 
                 <div>
-
                     <small>Condition</small>
-
                     <strong>
                         {listing.condition}
                     </strong>
-
                 </div>
 
                 <div>
-
                     <small>Location</small>
-
                     <strong>
-
                         {listing.location.suburb ||
                             listing.location.city}
-
                     </strong>
-
                 </div>
 
                 <div>
-
                     <small>Pickup</small>
-
                     <strong>
-
                         {listing.pickupAllowed
                             ? 'Allowed'
                             : 'Unavailable'}
-
                     </strong>
-
                 </div>
 
                 <div>
-
                     <small>Shipping</small>
-
                     <strong>
                         {formatPrice(listing.shippingCost)}
                     </strong>
-
                 </div>
 
             </section>
@@ -840,85 +1113,62 @@ function ListingDetails({ id }) {
 
             <section className={styles.details}>
 
-                {/* Description */}
-
                 <details open>
-
                     <summary>Description</summary>
-
                     <p>{listing.description}</p>
-
                 </details>
 
-                {/* Item details */}
-
                 <details>
-
                     <summary>Item details</summary>
 
                     <p>Colour: {listing.colour}</p>
-
                     <p>Material: {listing.material}</p>
-
                     <p>Size: {listing.size}</p>
-
                     <p>Dimensions: {listing.dimensions}</p>
-
                 </details>
 
-                {/* Seller information */}
-
                 <details>
-
                     <summary>Seller information</summary>
 
                     <p>{listing.seller.name}</p>
-
                     <p>{listing.seller.rating}% positive</p>
-
                 </details>
 
-                {/* Shipping and pickup */}
-
                 <details>
-
                     <summary>Shipping & pickup</summary>
 
                     <p>
-
                         Shipping: {formatPrice(
                             listing.shippingCost
                         )}
-
                     </p>
 
                     <p>
-
                         Pickup: {listing.pickupAllowed
                             ? 'Free'
                             : 'Unavailable'}
-
                     </p>
-
                 </details>
 
-                {/* Questions and answers */}
-
                 <details>
-
                     <summary>Questions & answers</summary>
-
                     <p>No questions available yet.</p>
-
                 </details>
 
             </section>
 
-            {/* Similar listings */}
+            {/* Similar Listings */}
 
             <SimilarListings
                 listingId={listing.id}
+                selectedIds={compareIds}
+                onCompare={handleCompare}
+                onCompareSelected={handleCompareSelected}
             />
+
+            {/* Shared Compare Tray */}
+
+            <ListingCompareTray />
 
             {/* Photo Viewer */}
 
@@ -989,10 +1239,11 @@ function ListingDetails({ id }) {
                         setPurchaseResult(null)
                     }
                     onRetry={() => {
+
                         setPurchaseResult(null);
 
                         if (!auctionClosed) {
-                            setIsBuyNowModalOpen(true);
+                            openBuyNowModal();
                         }
                     }}
                 />

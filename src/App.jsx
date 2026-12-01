@@ -11,25 +11,55 @@ import Login from './pages/Login.jsx';
 
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
+import CompareProvider from './components/CompareProvider.jsx';
 
 const App = () => {
-  return (
-    <>
-      <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/home-and-living" element={<HomeAndLiving />} />
-        <Route path="/marketplace" element={<Marketplace />} />
-        <Route path="/listings" element={<Listings />} />
-        <Route path="/listings/:id" element={<ListingPage />} />
-        <Route path="/comparisons" element={<Comparisons />} />
-        <Route path="/login" element={<Login />} />
-      </Routes>
+    return (
+        <CompareProvider>
 
-      <Footer />
-    </>
-  );
+            <Navbar />
+
+            <Routes>
+
+                <Route path="/" element={<Home />} />
+
+                <Route
+                    path="/home-and-living"
+                    element={<HomeAndLiving />}
+                />
+
+                <Route
+                    path="/marketplace"
+                    element={<Marketplace />}
+                />
+
+                <Route
+                    path="/listings"
+                    element={<Listings />}
+                />
+
+                <Route
+                    path="/listings/:id"
+                    element={<ListingPage />}
+                />
+
+                <Route
+                    path="/comparisons"
+                    element={<Comparisons />}
+                />
+
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+            </Routes>
+
+            <Footer />
+
+        </CompareProvider>
+    );
 };
 
 export default App;

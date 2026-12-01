@@ -1,17 +1,18 @@
-import { useState } from 'react';
+
+import { createContext, useContext } from 'react';
+
+export const CompareContext = createContext(null);
 
 const useCompare = () => {
-  const [compareIds, setCompareIds] = useState([]);
+    const context = useContext(CompareContext);
 
-  const toggleCompare = (id) => {
-    setCompareIds((current) => {
-      if (current.includes(id)) return current.filter((itemId) => itemId !== id);
-      if (current.length >= 3) return current;
-      return [...current, id];
-    });
-  };
+    if (!context) {
+        throw new Error(
+            'useCompare must be used within CompareProvider'
+        );
+    }
 
-  return { compareIds, toggleCompare };
+    return context;
 };
 
 export default useCompare;
