@@ -1,5 +1,4 @@
 
-
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import styles from './ListingPage.module.css';
@@ -7,6 +6,10 @@ import SimilarListings from '../components/SimilarListings.jsx';
 import PhotoViewer from '../components/PhotoViewer.jsx';
 import BidModal from '../components/BidModal.jsx';
 import BidSuccessModal from '../components/BidSuccessModal.jsx';
+import BuyNowModal from '../components/BuyNowModal.jsx';
+import PurchaseResultModal from '../components/PurchaseResultModal.jsx';
+import MakeOfferModal from '../components/MakeOfferModal.jsx';
+import OfferSubmittedModal from '../components/OfferSubmittedModal.jsx';
 
 const formatPrice = (price) =>
     price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
@@ -18,9 +21,18 @@ function ListingPage() {
     const [selectedPhoto, setSelectedPhoto] = useState(0);
     const [isPhotoViewerOpen, setIsPhotoViewerOpen] = useState(false);
     const [isBidModalOpen, setIsBidModalOpen] = useState(false);
+    const [isBuyNowModalOpen, setIsBuyNowModalOpen] = useState(false);
+    const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+
     const [bidResult, setBidResult] = useState(null);
+    const [purchaseResult, setPurchaseResult] = useState(null);
+    const [offerResult, setOfferResult] = useState(null);
+    const [pendingOffer, setPendingOffer] = useState(null);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    // Fetch listing details
 
     useEffect(() => {
         const controller = new AbortController();
@@ -32,7 +44,12 @@ function ListingPage() {
                 setSelectedPhoto(0);
                 setIsPhotoViewerOpen(false);
                 setIsBidModalOpen(false);
+                setIsBuyNowModalOpen(false);
+                setIsOfferModalOpen(false);
                 setBidResult(null);
+                setPurchaseResult(null);
+                setOfferResult(null);
+                setPendingOffer(null);
 
                 const response = await fetch(
                     `/api/listings/${encodeURIComponent(id)}`,
@@ -67,63 +84,64 @@ function ListingPage() {
         return () => controller.abort();
     }, [id]);
 
-// Refresh listing while the bid modal is open
+    // Refresh listing while the bid modal is open
 
-useEffect(() => {
-    if (!isBidModalOpen) return;
+    useEffect(() => {
+        if (!isBidModalOpen) return;
 
-    const controller = new AbortController();
+        const controller = new AbortController();
 
-    let isRefreshing = false;
+        let isRefreshing = false;
 
-    const refreshListing = async () => {
+        const refreshListing = async () => {
+            if (isRefreshing) return;
 
-        if (isRefreshing) return;
+            isRefreshing = true;
 
-        isRefreshing = true;
+            try {
+                const response = await fetch(
+                    `/api/listings/${encodeURIComponent(id)}`,
+                    {
+                        signal: controller.signal,
+                        cache: 'no-store'
+                    }
+                );
 
-        try {
-            const response = await fetch(
-                `/api/listings/${encodeURIComponent(id)}`,
-                {
-                    signal: controller.signal,
-                    cache: 'no-store'
+                if (!response.ok) return;
+
+                const data = await response.json();
+
+                if (!controller.signal.aborted) {
+                    setListing(current =>
+                        current?.id === id ? data : current
+                    );
                 }
-            );
 
-            if (!response.ok) return;
-
-            const data = await response.json();
-
-            if (!controller.signal.aborted) {
-                setListing(current =>
-                    current?.id === id ? data : current
-                );
+            } catch (err) {
+                if (!controller.signal.aborted) {
+                    console.error(
+                        'Failed to refresh listing',
+                        err
+                    );
+                }
+            } finally {
+                isRefreshing = false;
             }
+        };
 
-        } catch (err) {
-            if (!controller.signal.aborted) {
-                console.error(
-                    'Failed to refresh listing',
-                    err
-                );
-            }
-        } finally {
-            isRefreshing = false;
-        }
-    };
+        const interval = setInterval(
+            refreshListing,
+            3000
+        );
 
-    const interval = setInterval(
-        refreshListing,
-        3000
-    );
+        return () => {
+            clearInterval(interval);
+            controller.abort();
+        };
 
-    return () => {
-        clearInterval(interval);
-        controller.abort();
-    };
+    }, [id, isBidModalOpen]);
 
-}, [id, isBidModalOpen]);
+    // Loading and error states
 
     if (loading) {
         return <p>Loading listing...</p>;
@@ -135,43 +153,147 @@ useEffect(() => {
 
     const photos = listing.photos || [];
 
-const handlePlaceBid = async (bidData) => {
+    // Check if auction is closed
 
-    const response = await fetch(
-        `/api/listings/${encodeURIComponent(listing.id)}/bids`,
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify(bidData)
-        }
-    );
+    const auctionClosed =
+        listing.status !== 'open' ||
+        new Date(listing.closesAt) <= new Date();
 
-    const result = await response.json();
+    // Submit bid to Backend
 
-    if (!response.ok) {
-        throw new Error(
-            result.message || 'Failed to place bid'
+    const handlePlaceBid = async (bidData) => {
+        const response = await fetch(
+            `/api/listings/${encodeURIComponent(listing.id)}/bids`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(bidData)
+            }
         );
-    }
 
-    // Update listing with the latest data
+        const result = await response.json();
 
-    setListing(result.listing);
+        if (!response.ok) {
+            throw new Error(
+                result.message || 'Failed to place bid'
+            );
+        }
 
-    // Close the bid modal
+        // Update listing with latest data
 
-    setIsBidModalOpen(false);
+        setListing(result.listing);
 
-    // Open the success modal
+        // Close bid modal
 
-    setBidResult(result);
-};
+        setIsBidModalOpen(false);
+
+        // Open success modal
+
+        setBidResult(result);
+    };
+
+    // Submit Buy Now purchase
+
+    const handleBuyNow = async (purchaseData) => {
+        const response = await fetch(
+            `/api/listings/${encodeURIComponent(listing.id)}/buy`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(purchaseData)
+            }
+        );
+
+        const result = await response.json();
+
+        // Payment failed
+
+        if (response.status === 402) {
+            setIsBuyNowModalOpen(false);
+
+            setPurchaseResult({
+                success: false,
+                listing,
+                message: result.message
+            });
+
+            return;
+        }
+
+        // Other Backend errors
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || 'Unable to complete purchase'
+            );
+        }
+
+        // Update listing status
+
+        setListing(result.listing);
+
+        // Close Buy Now modal
+
+        setIsBuyNowModalOpen(false);
+
+        // Open purchase success modal
+
+        setPurchaseResult({
+            ...result,
+            success: true
+        });
+    };
+
+    // Submit offer to Backend
+
+    const handleMakeOffer = async (offerData) => {
+        const response = await fetch(
+            `/api/listings/${encodeURIComponent(listing.id)}/offers`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(offerData)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || 'Unable to send offer'
+            );
+        }
+
+        // Update listing
+
+        setListing(result.listing);
+
+        // Save pending offer state
+
+        setPendingOffer(result.offer);
+
+        // Close Make an Offer modal
+
+        setIsOfferModalOpen(false);
+
+        // Open Offer Submitted modal
+
+        setOfferResult(result);
+    };
 
     return (
         <main className={styles.container}>
+
+            {/* Breadcrumb */}
 
             <div className={styles.breadcrumb}>
                 Home &gt; Marketplace &gt;{' '}
@@ -215,6 +337,7 @@ const handlePlaceBid = async (bidData) => {
                     </div>
 
                     <div className={styles.thumbnails}>
+
                         {photos.map((photo, index) => (
                             <button
                                 key={index}
@@ -232,6 +355,7 @@ const handlePlaceBid = async (bidData) => {
                                 />
                             </button>
                         ))}
+
                     </div>
 
                 </section>
@@ -293,10 +417,31 @@ const handlePlaceBid = async (bidData) => {
                         <button
                             type="button"
                             className={styles.outlineButton}
+                            disabled={auctionClosed}
                             onClick={() => setIsBidModalOpen(true)}
                         >
                             Place bid
                         </button>
+
+                        {/* Offer pending state */}
+
+                        {pendingOffer && !auctionClosed && (
+                            <div
+                                className={styles.offerPending}
+                                role="status"
+                            >
+                                <strong>Offer pending</strong>
+
+                                <p>
+                                    Your offer of{' '}
+                                    {formatPrice(pendingOffer.amount)}
+                                    {' '}is waiting for the seller's
+                                    response.
+                                </p>
+                            </div>
+                        )}
+
+                        {/* Make an offer */}
 
                         {listing.acceptsOffers && (
                             <>
@@ -306,8 +451,15 @@ const handlePlaceBid = async (bidData) => {
                                 </p>
 
                                 <button
+                                    type="button"
                                     className={styles.outlineButton}
-                                    disabled
+                                    disabled={
+                                        auctionClosed ||
+                                        listing.buyNowPrice == null
+                                    }
+                                    onClick={() =>
+                                        setIsOfferModalOpen(true)
+                                    }
                                 >
                                     Make an offer
                                 </button>
@@ -343,9 +495,16 @@ const handlePlaceBid = async (bidData) => {
 
                         </p>
 
+                        {/* Open Buy Now Modal */}
+
                         <button
+                            type="button"
                             className={styles.primaryButton}
-                            disabled
+                            disabled={
+                                listing.buyNowPrice == null ||
+                                auctionClosed
+                            }
+                            onClick={() => setIsBuyNowModalOpen(true)}
                         >
                             Buy Now
                         </button>
@@ -485,33 +644,7 @@ const handlePlaceBid = async (bidData) => {
                 </details>
 
             </section>
-
-{import.meta.env.DEV && (
-    <button
-        type="button"
-        className={styles.outlineButton}
-        onClick={() => {
-            const amount = Math.round(
-                (listing.currentBid + 1) * 100
-            ) / 100;
-
-            setBidResult({
-                preview: true,
-                listing: listing,
-                viewerStatus: 'leading',
-                bid: {
-                    amount: amount,
-                    delivery: 'pickup',
-                    shippingCost: 0,
-                    total: amount
-                }
-            });
-        }}
-    >
-        Preview Bid Success Modal
-    </button>
-)}
-
+            
             {/* Similar listings */}
 
             <SimilarListings listingId={listing.id} />
@@ -531,19 +664,67 @@ const handlePlaceBid = async (bidData) => {
             {/* Place a Bid Modal */}
 
             {isBidModalOpen && (
-    <BidModal
-        key={listing.id}
-        listing={listing}
-        onClose={() => setIsBidModalOpen(false)}
-        onSubmit={handlePlaceBid}
-    />
-)}
-{bidResult && (
-    <BidSuccessModal
-        result={bidResult}
-        onClose={() => setBidResult(null)}
-    />
-)}
+                <BidModal
+                    key={listing.id}
+                    listing={listing}
+                    onClose={() => setIsBidModalOpen(false)}
+                    onSubmit={handlePlaceBid}
+                />
+            )}
+
+            {/* Bid Success Modal */}
+
+            {bidResult && (
+                <BidSuccessModal
+                    result={bidResult}
+                    onClose={() => setBidResult(null)}
+                />
+            )}
+
+            {/* Buy Now Modal */}
+
+            {isBuyNowModalOpen && (
+                <BuyNowModal
+                    key={listing.id}
+                    listing={listing}
+                    onClose={() => setIsBuyNowModalOpen(false)}
+                    onSubmit={handleBuyNow}
+                />
+            )}
+
+            {/* Purchase Result Modal */}
+
+            {purchaseResult && (
+                <PurchaseResultModal
+                    result={purchaseResult}
+                    onClose={() => setPurchaseResult(null)}
+                    onRetry={() => {
+                        setPurchaseResult(null);
+                        setIsBuyNowModalOpen(true);
+                    }}
+                />
+            )}
+
+            {/* Make an Offer Modal */}
+
+            {isOfferModalOpen && (
+                <MakeOfferModal
+                    key={listing.id}
+                    listing={listing}
+                    onClose={() => setIsOfferModalOpen(false)}
+                    onSubmit={handleMakeOffer}
+                />
+            )}
+
+            {/* Offer Submitted Modal */}
+
+            {offerResult && (
+                <OfferSubmittedModal
+                    result={offerResult}
+                    onClose={() => setOfferResult(null)}
+                />
+            )}
+
         </main>
     );
 }
