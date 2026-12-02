@@ -3,8 +3,12 @@ import { useEffect, useState } from 'react';
 import ListingCard from './ListingCard.jsx';
 import styles from './SimilarListings.module.css';
 
+// sourceUrl (optional): any endpoint that returns an array of listings
+// (e.g. /api/compare/similar?ids=a,b on the Comparisons page).
+// Defaults to the similar listings for `listingId`.
 function SimilarListings({
     listingId,
+    sourceUrl,
     selectedIds = [],
     onCompare,
     onCompareSelected
@@ -13,6 +17,9 @@ function SimilarListings({
     const [listings, setListings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    const endpoint = sourceUrl
+        ?? `/api/listings/${encodeURIComponent(listingId)}/similar`;
 
     // Fetch similar listings from Backend
 
@@ -28,7 +35,7 @@ function SimilarListings({
                 setError('');
 
                 const response = await fetch(
-                    `/api/listings/${encodeURIComponent(listingId)}/similar`,
+                    endpoint,
                     {
                         signal: controller.signal
                     }
@@ -71,7 +78,7 @@ function SimilarListings({
 
         return () => controller.abort();
 
-    }, [listingId]);
+    }, [endpoint]);
 
     return (
         <section className={styles.section}>

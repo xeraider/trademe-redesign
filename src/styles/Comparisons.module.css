@@ -8,3 +8,48 @@
   font-family: var(--font-body);
   color: var(--color-ink);
 }
+
+/* Loading / error message shown in place of the comparison. */
+.status {
+  margin: 0;
+  padding: var(--space-24) var(--space-16);
+  font-size: var(--text-16);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .status {
+    padding: var(--space-24) 48px;
+  }
+}
+
+/* Wrapper for the shared SimilarListings: Figma 504 "Similar listings" 13:16861. */
+.similar {
+  margin-top: var(--space-24);
+  padding: var(--space-20) var(--space-16) 56px;
+  background: #f6f6f4;
+}
+
+/* Center the shared section on wide screens (Figma 504: 1400px content). */
+.similar > section {
+  max-width: 1400px;
+  margin-inline: auto;
+}
+
+/* Center the cards when they all fit. Auto margins (not justify-content)
+   keep the first card reachable when the row overflows and scrolls.
+   The carousel is the section's last child; each ListingCard sits in its
+   own wrapper div, so target the first/last wrapper. */
+.similar section > div:last-child > div:first-child {
+  margin-left: auto;
+}
+
+.similar section > div:last-child > div:last-child {
+  margin-right: auto;
+}
+
+@media (min-width: 1024px) {
+  .similar {
+    padding: var(--space-20) var(--space-20) 56px;
+  }
+}
