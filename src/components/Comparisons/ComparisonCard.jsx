@@ -86,8 +86,16 @@ const ComparisonCard = ({ listing }) => {
 
       <div className={styles.actions}>
         <Link to={listingPath} className={styles.primaryButton}>Place a bid</Link>
-        {listing.buyNowPrice != null && (
+        {listing.buyNowPrice != null ? (
           <Link to={listingPath} className={styles.secondaryButton}>Buy Now</Link>
+        ) : (
+          <span
+            className={`${styles.secondaryButton} ${styles.buttonDisabled}`}
+            aria-disabled="true"
+            title="Buy Now isn't available for this listing"
+          >
+            Buy Now
+          </span>
         )}
       </div>
     </article>

@@ -141,6 +141,15 @@
   background: var(--color-primary-tint);
 }
 
+.buttonDisabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.buttonDisabled:hover {
+  background: transparent;
+}
+
 .primaryButton:focus-visible,
 .secondaryButton:focus-visible {
   outline: 2px solid var(--color-focus);
