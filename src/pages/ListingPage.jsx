@@ -17,6 +17,7 @@ import AuctionStatus from '../components/AuctionStatus.jsx';
 import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
 
 import useCompare from '../hooks/useCompare.js';
+import { comparisonsPath } from '../services/Comparisons/compareApi.js';
 
 const formatPrice = (price) =>
     price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
@@ -304,7 +305,7 @@ function ListingDetails({ id }) {
 
         if (compareIds.length < 2) return;
 
-        navigate('/comparisons');
+        navigate(comparisonsPath(compareIds));
     };
 
     // ==========================================
