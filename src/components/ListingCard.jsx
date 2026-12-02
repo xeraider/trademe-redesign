@@ -55,7 +55,8 @@ function ListingCard({
     listing,
     isSelected = false,
     onCompare,
-    showCompare = true
+    showCompare = true,
+    showViewListing = true
 }) {
 
     const photo = listing.photos?.[0];
@@ -70,13 +71,16 @@ function ListingCard({
         listing.status
     );
 
+    const listingUrl =
+        `/listings/${encodeURIComponent(listing.id)}`;
+
     return (
         <article className={styles.card}>
 
             {/* Link to Listing Details Page */}
 
             <Link
-                to={`/listings/${encodeURIComponent(listing.id)}`}
+                to={listingUrl}
                 className={styles.link}
             >
 
@@ -143,28 +147,51 @@ function ListingCard({
 
             </Link>
 
-            {/* Compare action */}
+            {/* Listing actions */}
 
-            {showCompare && (
+            {(showCompare || showViewListing) && (
+
                 <div className={styles.actions}>
 
-                    <button
-                        type="button"
-                        className={
-                            isSelected
-                                ? styles.selectedButton
-                                : styles.compareButton
-                        }
-                        aria-pressed={isSelected}
-                        disabled={!onCompare}
-                        onClick={() => onCompare(listing)}
-                    >
-                        {isSelected
-                            ? '✓ Selected'
-                            : 'Compare'}
-                    </button>
+                    {/* Compare button */}
+
+                    {showCompare && (
+
+                        <button
+                            type="button"
+                            className={
+                                isSelected
+                                    ? styles.selectedButton
+                                    : styles.compareButton
+                            }
+                            aria-label={`Compare ${listing.title}`}
+                            aria-pressed={isSelected}
+                            disabled={!onCompare}
+                            onClick={() => onCompare(listing)}
+                        >
+                            {isSelected
+                                ? '✓ Selected'
+                                : 'Compare'}
+                        </button>
+
+                    )}
+
+                    {/* View listing button */}
+
+                    {showViewListing && (
+
+                        <Link
+                            to={listingUrl}
+                            className={styles.viewListingButton}
+                            aria-label={`View listing: ${listing.title}`}
+                        >
+                            View listing
+                        </Link>
+
+                    )}
 
                 </div>
+
             )}
 
         </article>
