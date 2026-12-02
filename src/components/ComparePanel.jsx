@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { comparisonsPath } from '../services/Comparisons/compareApi.js';
 import styles from '../styles/Home.module.css';
 
 const ComparePanel = ({ auctions, compareIds }) => (
@@ -21,7 +22,7 @@ const ComparePanel = ({ auctions, compareIds }) => (
     </div>
     <Link
       className={`${styles.compareButton} ${compareIds.length < 2 ? styles.compareButtonDisabled : ''}`}
-      to={`/comparisons?ids=${compareIds.map(encodeURIComponent).join(',')}`}
+      to={comparisonsPath(compareIds)}
       aria-disabled={compareIds.length < 2}
       onClick={(event) => {
         if (compareIds.length < 2) event.preventDefault();

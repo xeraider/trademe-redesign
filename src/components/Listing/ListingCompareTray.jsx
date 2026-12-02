@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import useCompare from '../../hooks/useCompare.js';
+import { comparisonsPath } from '../../services/Comparisons/compareApi.js';
 
 import styles from '../../styles/Listing/ListingCompareTray.module.css';
 
@@ -188,7 +189,7 @@ function ListingCompareTray() {
                     {compareIds.length >= 2 ? (
 
                         <Link
-                            to="/comparisons"
+                            to={comparisonsPath(compareIds)}
                             className={styles.compareButton}
                         >
                             Compare ({compareIds.length})
