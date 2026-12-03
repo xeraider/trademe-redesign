@@ -6,12 +6,14 @@ import {
     useLocation
 } from "react-router-dom";
 
+import useAuth from "../hooks/useAuth.js";
 import styles from "../styles/Login.module.css";
 
 const Login = () => {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const { login } = useAuth();
 
     // Form states
 
@@ -49,36 +51,7 @@ const Login = () => {
         setIsSubmitting(true);
 
         try {
-
-            const response = await fetch(
-                "/api/auth/login",
-                {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    credentials: "same-origin",
-
-                    body: JSON.stringify({
-                        email: email.trim(),
-                        password: password
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            // Handle authentication errors
-
-            if (!response.ok) {
-                throw new Error(
-                    data.error ||
-                    data.message ||
-                    "Unable to log in"
-                );
-            }
+            await login(email.trim(), password);
 
             // Clear password after successful login
 
@@ -274,12 +247,13 @@ const Login = () => {
 
                 </div>
 
-                <button
+                <Link
                     className={styles.secondaryButton}
-                    type="button"
+                    to="/signup"
+                    state={{ returnTo }}
                 >
                     Create an account
-                </button>
+                </Link>
 
             </section>
 

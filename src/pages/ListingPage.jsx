@@ -17,6 +17,7 @@ import AuctionStatus from '../components/AuctionStatus.jsx';
 import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
 
 import useCompare from '../hooks/useCompare.js';
+import useAuth from '../hooks/useAuth.js';
 import { comparisonsPath } from '../services/Comparisons/compareApi.js';
 
 const formatPrice = (price) =>
@@ -35,6 +36,7 @@ function ListingDetails({ id }) {
     // Shared Compare Context
 
     const { compareIds, toggleCompare } = useCompare();
+    const { clearUser } = useAuth();
 
     // Listing states
 
@@ -83,12 +85,10 @@ function ListingDetails({ id }) {
         version: 0
     });
 
-    // Cancel authentication check when leaving the page
+    // Cancel authentication checks when leaving the page
 
     useEffect(() => {
-        return () => {
-            authCheckRef.current?.abort();
-        };
+        return () => authCheckRef.current?.abort();
     }, []);
 
     // Update countdown every second
@@ -337,69 +337,46 @@ function ListingDetails({ id }) {
         }
 
         const controller = new AbortController();
-
         authCheckRef.current = controller;
 
         setIsCheckingAuth(true);
         setAuthError('');
 
         try {
-
-            const response = await fetch(
-                '/api/auth/me',
-                {
-                    method: 'GET',
-                    credentials: 'same-origin',
-                    cache: 'no-store',
-                    signal: controller.signal
-                }
-            );
+            const response = await fetch('/api/auth/me', {
+                method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: controller.signal,
+            });
 
             if (controller.signal.aborted) return;
 
-            // User is not logged in
-
             if (response.status === 401) {
+                clearUser();
                 redirectToLogin();
                 return;
             }
 
             if (!response.ok) {
-                throw new Error(
-                    'Unable to verify your login. Please try again.'
-                );
+                throw new Error('Unable to verify your login. Please try again.');
             }
 
             const data = await response.json();
-
             if (controller.signal.aborted) return;
 
             if (!data.user?.id) {
-                throw new Error(
-                    'Unable to verify your account.'
-                );
+                throw new Error('Unable to verify your account.');
             }
-
-            // User is authenticated
 
             onAuthenticated();
-
         } catch (err) {
-
             if (!controller.signal.aborted) {
-                setAuthError(
-                    err.message ||
-                    'Unable to verify your login'
-                );
+                setAuthError(err.message || 'Unable to verify your login.');
             }
-
         } finally {
-
             authCheckRef.current = null;
-
-            if (!controller.signal.aborted) {
-                setIsCheckingAuth(false);
-            }
+            if (!controller.signal.aborted) setIsCheckingAuth(false);
         }
     };
 
@@ -469,6 +446,7 @@ function ListingDetails({ id }) {
 
             if (response.status === 401) {
 
+                clearUser();
                 setIsBidModalOpen(false);
                 setIsBuyNowModalOpen(false);
                 setIsOfferModalOpen(false);
@@ -831,17 +809,13 @@ function ListingDetails({ id }) {
                         {listing.watchingCount} watching
                     </p>
 
-                    {/* Authentication and Watchlist errors */}
-
                     {authError && (
-
                         <p
                             className={styles.authError}
                             role="alert"
                         >
                             {authError}
                         </p>
-
                     )}
 
                     {/* Authentication loading state */}
