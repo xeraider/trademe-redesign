@@ -49,9 +49,22 @@
 }
 
 .watchlist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 12px;
   color: #111;
   background: transparent;
+  text-decoration: none;
+}
+
+.watchlist:hover {
+  color: var(--color-primary);
+}
+
+.watchlist:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .accountButton {
