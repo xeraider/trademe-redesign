@@ -8,7 +8,7 @@ import SearchBar from '../components/HomeAndLiving/SearchBar.jsx';
 import SearchOverlay from '../components/HomeAndLiving/SearchOverlay.jsx';
 import CategoryOverlay from '../components/HomeAndLiving/CategoryOverlay.jsx';
 import CategoryOption from '../components/HomeAndLiving/CategoryOption.jsx';
-import Placeholder from '../components/HomeAndLiving/Placeholder.jsx';
+import ListingCard from '../components/ListingCard.jsx'; // Sanzhar's shared card
 import { getCategories, getFeaturedListings } from '../services/HomeAndLiving/homeLivingApi.js';
 import { ALL_HOME_LIVING } from '../services/HomeAndLiving/mockData.js';
 import chevronDown from '../assets/HomeAndLiving/icon-chevron-down.svg';
@@ -116,14 +116,8 @@ const HomeAndLiving = () => {
             <ul className={styles.grid}>
               {listings.map((listing) => (
                 <li key={listing.id}>
-                  {/* TODO: swap for the shared ListingCard once it exists, passing `listing.listing` */}
-                  <Placeholder label="Listing card — owned by Sanzhar">
-                    <span>{listing.title}</span>
-                    <span>{listing.price}</span>
-                    <span>{listing.location}</span>
-                    <span>{listing.closing}</span>
-                    {listing.href && <Link to={listing.href}>View listing</Link>}
-                  </Placeholder>
+                  {/* Sanzhar's shared card, used as-is. No Compare button: Figma screen 01 has none. */}
+                  <ListingCard listing={listing} showCompare={false} />
                 </li>
               ))}
             </ul>
