@@ -168,3 +168,52 @@ export async function removeFromWatchlist(
         false
     );
 }
+
+// Get all saved listings for the authenticated user
+
+export async function getUserWatchlist(userId) {
+
+    if (!userId) {
+        throw createWatchlistError(
+            'Please log in to view your watchlist',
+            401
+        );
+    }
+
+    const entries = await Watchlist.find({
+        userId: String(userId)
+    })
+        .sort({ createdAt: -1 })
+        .lean();
+
+    if (entries.length === 0) {
+        return [];
+    }
+
+    const listingIds = entries.map(
+        entry => entry.listingId
+    );
+
+    const listings = await Listing.find({
+        id: { $in: listingIds }
+    })
+        .select('-reservePrice -__v')
+        .lean();
+
+    const listingsById = new Map(
+        listings.map(listing => [
+            listing.id,
+            listing
+        ])
+    );
+
+    return entries
+        .filter(entry =>
+            listingsById.has(entry.listingId)
+        )
+        .map(entry => ({
+            ...listingsById.get(entry.listingId),
+            isWatching: true,
+            savedAt: entry.createdAt
+        }));
+}
