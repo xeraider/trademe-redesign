@@ -7,7 +7,9 @@ import { comparisonsPath } from '../../services/Comparisons/compareApi.js';
 
 import styles from '../../styles/Listing/ListingCompareTray.module.css';
 
+// ==========================================
 // Individual selected listing
+// ==========================================
 
 function CompareItem({ id, onRemove }) {
 
@@ -23,6 +25,9 @@ function CompareItem({ id, onRemove }) {
 
             try {
 
+                setLoading(true);
+                setError(false);
+
                 const response = await fetch(
                     `/api/listings/${encodeURIComponent(id)}`,
                     {
@@ -32,24 +37,30 @@ function CompareItem({ id, onRemove }) {
                 );
 
                 if (!response.ok) {
-                    throw new Error('Failed to load listing');
+
+                    throw new Error(
+                        'Failed to load listing'
+                    );
                 }
 
                 const data = await response.json();
 
                 if (!controller.signal.aborted) {
+
                     setListing(data);
                 }
 
             } catch {
 
                 if (!controller.signal.aborted) {
+
                     setError(true);
                 }
 
             } finally {
 
                 if (!controller.signal.aborted) {
+
                     setLoading(false);
                 }
             }
@@ -62,7 +73,13 @@ function CompareItem({ id, onRemove }) {
     }, [id]);
 
     return (
-        <div className={styles.item}>
+
+        <div
+            className={styles.item}
+            title={listing?.title || id}
+        >
+
+            {/* Remove selected listing */}
 
             <button
                 type="button"
@@ -70,39 +87,94 @@ function CompareItem({ id, onRemove }) {
                 aria-label={`Remove ${listing?.title || id}`}
                 onClick={() => onRemove(id)}
             >
-                ×
+
+                <span
+                    className={styles.removeIcon}
+                    aria-hidden="true"
+                >
+                    &times;
+                </span>
+
             </button>
+
+            {/* Loading state */}
 
             {loading ? (
 
-                <p>Loading...</p>
+                <div className={styles.placeholder}>
+
+                    <span className={styles.desktopText}>
+                        Loading...
+                    </span>
+
+                    <span
+                        className={styles.mobileText}
+                        aria-hidden="true"
+                    >
+                        ...
+                    </span>
+
+                </div>
 
             ) : error ? (
 
-                <p>Listing unavailable</p>
+                <div className={styles.placeholder}>
+
+                    <span className={styles.desktopText}>
+                        Listing unavailable
+                    </span>
+
+                    <span
+                        className={styles.mobileText}
+                        aria-hidden="true"
+                    >
+                        !
+                    </span>
+
+                </div>
 
             ) : (
 
                 <>
+
+                    {/* Listing image */}
+
                     {listing?.photos?.[0] ? (
 
                         <img
                             className={styles.image}
                             src={listing.photos[0]}
                             alt={listing.title}
+                            draggable={false}
                         />
 
                     ) : (
 
                         <div className={styles.placeholder}>
-                            No photo
+
+                            <span className={styles.desktopText}>
+                                No photo
+                            </span>
+
+                            <span
+                                className={styles.mobileText}
+                                aria-hidden="true"
+                            >
+                                —
+                            </span>
+
                         </div>
 
                     )}
 
+                    {/* Listing title */}
+
                     <span className={styles.itemTitle}>
+
                         {listing?.title}
+
                     </span>
+
                 </>
 
             )}
@@ -111,7 +183,9 @@ function CompareItem({ id, onRemove }) {
     );
 }
 
+// ==========================================
 // Main Compare Tray
+// ==========================================
 
 function ListingCompareTray() {
 
@@ -121,12 +195,44 @@ function ListingCompareTray() {
         clearCompare
     } = useCompare();
 
-    if (compareIds.length === 0) {
+    const selectedCount = compareIds.length;
+
+    const canCompare = selectedCount >= 2;
+
+    // Hide tray when no listings are selected
+
+    if (selectedCount === 0) {
+
         return null;
     }
 
-    return (
+    // Shared Compare button label
+
+    const compareLabel = (
+
         <>
+
+            <span className={styles.desktopText}>
+
+                Compare ({selectedCount})
+
+            </span>
+
+            <span className={styles.mobileText}>
+
+                Compare
+
+            </span>
+
+        </>
+    );
+
+    return (
+
+        <>
+
+            {/* Prevent tray from covering page content */}
+
             <div
                 className={styles.spacer}
                 aria-hidden="true"
@@ -137,15 +243,21 @@ function ListingCompareTray() {
                 aria-label="Selected listings for comparison"
             >
 
+                {/* Desktop header */}
+
                 <div className={styles.header}>
 
                     <h3>Compare listings</h3>
 
                     <span role="status">
-                        {compareIds.length} of 3 selected
+
+                        {selectedCount} of 3 selected
+
                     </span>
 
                 </div>
+
+                {/* Three listing slots */}
 
                 <div className={styles.items}>
 
@@ -166,9 +278,15 @@ function ListingCompareTray() {
                             <div
                                 key={`empty-${index}`}
                                 className={styles.emptyItem}
+                                aria-label={`Empty comparison slot ${index + 1}`}
                             >
-                                <span>+</span>
+
+                                <span aria-hidden="true">
+                                    +
+                                </span>
+
                                 <p>Item {index + 1}</p>
+
                             </div>
 
                         );
@@ -176,23 +294,41 @@ function ListingCompareTray() {
 
                 </div>
 
+                {/* Compare Tray actions */}
+
                 <div className={styles.actions}>
+
+                    {/* Clear all selected listings */}
 
                     <button
                         type="button"
                         className={styles.clearButton}
+                        aria-label="Clear all selected listings"
                         onClick={clearCompare}
                     >
-                        Clear all
+
+                        <span className={styles.desktopText}>
+                            Clear all
+                        </span>
+
+                        <span className={styles.mobileText}>
+                            Clear
+                        </span>
+
                     </button>
 
-                    {compareIds.length >= 2 ? (
+                    {/* Compare selected listings */}
+
+                    {canCompare ? (
 
                         <Link
                             to={comparisonsPath(compareIds)}
                             className={styles.compareButton}
+                            aria-label={`Compare ${selectedCount} selected listings`}
                         >
-                            Compare ({compareIds.length})
+
+                            {compareLabel}
+
                         </Link>
 
                     ) : (
@@ -200,9 +336,12 @@ function ListingCompareTray() {
                         <button
                             type="button"
                             className={styles.compareButton}
+                            aria-label="Compare: select at least two listings"
                             disabled
                         >
-                            Compare ({compareIds.length})
+
+                            {compareLabel}
+
                         </button>
 
                     )}
@@ -210,6 +349,7 @@ function ListingCompareTray() {
                 </div>
 
             </aside>
+
         </>
     );
 }

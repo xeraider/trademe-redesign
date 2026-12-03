@@ -1,5 +1,5 @@
 
-import { useEffect, useRef } from 'react';
+import useBottomSheet from '../hooks/useBottomSheet.js';
 import styles from './BidModal.module.css';
 
 const formatPrice = (price) =>
@@ -7,60 +7,90 @@ const formatPrice = (price) =>
 
 function BidSuccessModal({ result, onClose }) {
 
-    const dialogRef = useRef(null);
-
     const { bid, listing } = result;
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
+    // Shared Desktop Modal / Mobile Bottom Sheet
 
-        dialog.showModal();
-
-        return () => dialog.close();
-    }, []);
+    const {
+        dialogRef,
+        requestClose,
+        dialogHandlers,
+        handleHandlers
+    } = useBottomSheet({
+        onClose
+    });
 
     return (
+
         <dialog
             ref={dialogRef}
             className={styles.dialog}
             aria-label="Bid placed"
-            onCancel={(event) => {
-                event.preventDefault();
-                onClose();
-            }}
+            {...dialogHandlers}
         >
 
             <div className={styles.modal}>
+
+                {/* Mobile swipe-down handle */}
+
+                <div
+                    className={styles.sheetHandle}
+                    aria-hidden="true"
+                    {...handleHandlers}
+                >
+
+                    <span />
+
+                </div>
+
+                {/* Close button */}
 
                 <div className={styles.successHeader}>
 
                     <button
                         type="button"
                         className={styles.close}
-                        onClick={onClose}
+                        onClick={requestClose}
                         aria-label="Close"
                     >
-                        ×
+
+                        &times;
+
                     </button>
 
                 </div>
 
+                {/* Preview warning */}
+
                 {result.preview && (
+
                     <p className={styles.hint}>
+
                         Design preview — no bid submitted
+
                     </p>
+
                 )}
+
+                {/* Success message */}
 
                 <div className={styles.successContent}>
 
-                    <div className={styles.successIcon}>
+                    <div
+                        className={styles.successIcon}
+                        aria-hidden="true"
+                    >
+
                         ✓
+
                     </div>
 
                     <h2>Bid placed</h2>
 
                     <p className={styles.successMessage}>
+
                         You are the highest bidder!
+
                     </p>
 
                 </div>
@@ -70,18 +100,26 @@ function BidSuccessModal({ result, onClose }) {
                 <div className={styles.product}>
 
                     {listing.photos?.[0] && (
+
                         <img
                             src={listing.photos[0]}
                             alt={listing.title}
                         />
+
                     )}
 
                     <div>
-                        <strong>{listing.title}</strong>
+
+                        <strong>
+                            {listing.title}
+                        </strong>
 
                         <p>
+
                             You're currently leading this auction.
+
                         </p>
+
                     </div>
 
                 </div>
@@ -91,21 +129,29 @@ function BidSuccessModal({ result, onClose }) {
                 <div className={styles.summary}>
 
                     <div>
+
                         <span>Your bid</span>
 
                         <strong>
                             {formatPrice(bid.amount)}
                         </strong>
+
                     </div>
 
                     <div>
+
                         <span>Delivery</span>
 
                         <strong>
+
                             {bid.delivery === 'pickup'
                                 ? 'Pickup, free'
-                                : formatPrice(bid.shippingCost)}
+                                : formatPrice(
+                                    bid.shippingCost
+                                )}
+
                         </strong>
+
                     </div>
 
                     <div className={styles.total}>
@@ -120,20 +166,28 @@ function BidSuccessModal({ result, onClose }) {
 
                 </div>
 
+                {/* Done button */}
+
                 <button
                     type="button"
                     className={styles.bidButton}
-                    onClick={onClose}
+                    onClick={requestClose}
                 >
+
                     Done
+
                 </button>
+
+                {/* Future My Bids integration */}
 
                 <button
                     type="button"
                     className={styles.successLink}
                     disabled
                 >
+
                     See my bids
+
                 </button>
 
             </div>

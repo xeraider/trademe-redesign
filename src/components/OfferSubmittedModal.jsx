@@ -1,5 +1,5 @@
 
-import { useEffect, useRef } from 'react';
+import useBottomSheet from '../hooks/useBottomSheet.js';
 import styles from './BidModal.module.css';
 
 const formatPrice = (price) =>
@@ -7,40 +7,55 @@ const formatPrice = (price) =>
 
 function OfferSubmittedModal({ result, onClose }) {
 
-    const dialogRef = useRef(null);
-
     const { listing, offer } = result;
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
+    // Shared Desktop Modal / Mobile Bottom Sheet
 
-        dialog.showModal();
-
-        return () => dialog.close();
-    }, []);
+    const {
+        dialogRef,
+        requestClose,
+        dialogHandlers,
+        handleHandlers
+    } = useBottomSheet({
+        onClose
+    });
 
     return (
+
         <dialog
             ref={dialogRef}
             className={styles.dialog}
             aria-label="Offer submitted"
-            onCancel={(event) => {
-                event.preventDefault();
-                onClose();
-            }}
+            {...dialogHandlers}
         >
 
             <div className={styles.modal}>
+
+                {/* Mobile swipe-down handle */}
+
+                <div
+                    className={styles.sheetHandle}
+                    aria-hidden="true"
+                    {...handleHandlers}
+                >
+
+                    <span />
+
+                </div>
+
+                {/* Close button */}
 
                 <div className={styles.successHeader}>
 
                     <button
                         type="button"
                         className={styles.close}
-                        onClick={onClose}
+                        onClick={requestClose}
                         aria-label="Close"
                     >
-                        ×
+
+                        &times;
+
                     </button>
 
                 </div>
@@ -48,12 +63,18 @@ function OfferSubmittedModal({ result, onClose }) {
                 {/* Development preview */}
 
                 {result.preview && (
+
                     <p className={styles.hint}>
+
                         Design preview — no offer submitted
+
                     </p>
+
                 )}
 
-                {/* Success message */}
+                {/* ==================================
+                    Success message
+                    ================================== */}
 
                 <div className={styles.successContent}>
 
@@ -61,59 +82,78 @@ function OfferSubmittedModal({ result, onClose }) {
                         className={styles.successIcon}
                         aria-hidden="true"
                     >
+
                         ✓
+
                     </div>
 
                     <h2>Offer submitted</h2>
 
                     <p className={styles.successMessage}>
+
                         Your offer has been sent to the seller.
+
                     </p>
 
                 </div>
 
-                {/* Product information */}
+                {/* ==================================
+                    Product information
+                    ================================== */}
 
                 <div className={styles.product}>
 
                     {listing.photos?.[0] && (
+
                         <img
                             src={listing.photos[0]}
                             alt={listing.title}
                         />
+
                     )}
 
                     <div>
 
-                        <strong>{listing.title}</strong>
+                        <strong>
+                            {listing.title}
+                        </strong>
 
                         <p>
-                            Buy Now: {' '}
+
+                            Buy Now:{' '}
+
                             {formatPrice(listing.buyNowPrice)}
+
                         </p>
 
                     </div>
 
                 </div>
 
-                {/* Offer summary */}
+                {/* ==================================
+                    Offer summary
+                    ================================== */}
 
                 <div className={styles.summary}>
 
                     <div>
+
                         <span>Your offer</span>
 
                         <strong>
                             {formatPrice(offer.amount)}
                         </strong>
+
                     </div>
 
                     <div>
+
                         <span>Status</span>
 
                         <strong>
                             Waiting for seller
                         </strong>
+
                     </div>
 
                 </div>
@@ -121,26 +161,60 @@ function OfferSubmittedModal({ result, onClose }) {
                 {/* Message to seller */}
 
                 {offer.message && (
+
                     <div className={styles.summary}>
 
-                        <strong>Message to seller</strong>
+                        <div
+                            style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                gap: '8px'
+                            }}
+                        >
 
-                        <p>{offer.message}</p>
+                            <strong>
+                                Message to seller
+                            </strong>
+
+                            <p
+                                style={{
+                                    margin: 0,
+                                    maxWidth: '100%',
+                                    overflowWrap: 'anywhere',
+                                    whiteSpace: 'pre-wrap'
+                                }}
+                            >
+
+                                {offer.message}
+
+                            </p>
+
+                        </div>
 
                     </div>
+
                 )}
 
+                {/* Offer agreement */}
+
                 <p className={styles.agreement}>
+
                     The seller can accept or decline your offer.
                     No payment has been taken.
+
                 </p>
+
+                {/* Done button */}
 
                 <button
                     type="button"
                     className={styles.bidButton}
-                    onClick={onClose}
+                    onClick={requestClose}
                 >
+
                     Done
+
                 </button>
 
             </div>

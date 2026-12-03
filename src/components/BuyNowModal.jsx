@@ -1,5 +1,7 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+
+import useBottomSheet from '../hooks/useBottomSheet.js';
 import styles from './BidModal.module.css';
 
 const formatPrice = (price) =>
@@ -11,20 +13,27 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
         listing.pickupAllowed ? 'pickup' : 'shipping'
     );
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitError, setSubmitError] = useState('');
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
 
-    const dialogRef = useRef(null);
+    const [submitError, setSubmitError] =
+        useState('');
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
+    // Shared Desktop Modal / Mobile Bottom Sheet
 
-        dialog.showModal();
+    const {
+        dialogRef,
+        requestClose,
+        dialogHandlers,
+        handleHandlers
+    } = useBottomSheet({
+        onClose,
+        disabled: isSubmitting
+    });
 
-        return () => dialog.close();
-    }, []);
-
+    // ==========================================
     // Calculate delivery cost
+    // ==========================================
 
     const deliveryCost =
         delivery === 'shipping'
@@ -45,56 +54,58 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
         listing.location.city
     ].filter(Boolean).join(', ');
 
+    // ==========================================
     // Check listing availability
+    // ==========================================
 
     const unavailable =
         listing.status !== 'open' ||
         new Date(listing.closesAt) <= new Date() ||
         listing.buyNowPrice == null;
 
+    const canSubmit =
+        !unavailable &&
+        deliveryAvailable &&
+        !isSubmitting &&
+        Boolean(onSubmit);
+
+    // ==========================================
     // Submit purchase
+    // ==========================================
 
     const handleSubmit = async (event) => {
 
         event.preventDefault();
 
-        if (
-            unavailable ||
-            !deliveryAvailable ||
-            isSubmitting ||
-            !onSubmit
-        ) {
-            return;
-        }
+        if (!canSubmit) return;
 
         try {
+
             setIsSubmitting(true);
             setSubmitError('');
 
             await onSubmit({ delivery });
 
         } catch (err) {
+
             setSubmitError(
-                err.message || 'Unable to complete purchase'
+                err.message ||
+                'Unable to complete purchase'
             );
 
         } finally {
+
             setIsSubmitting(false);
         }
     };
 
     return (
+
         <dialog
             ref={dialogRef}
             className={styles.dialog}
             aria-label="Buy Now"
-            onCancel={(event) => {
-                event.preventDefault();
-
-                if (!isSubmitting) {
-                    onClose();
-                }
-            }}
+            {...dialogHandlers}
         >
 
             <form
@@ -102,7 +113,19 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                 onSubmit={handleSubmit}
             >
 
-                {/* Header */}
+                {/* Mobile swipe-down handle */}
+
+                <div
+                    className={styles.sheetHandle}
+                    aria-hidden="true"
+                    {...handleHandlers}
+                >
+
+                    <span />
+
+                </div>
+
+                {/* Modal header */}
 
                 <div className={styles.header}>
 
@@ -112,10 +135,12 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                         type="button"
                         className={styles.close}
                         disabled={isSubmitting}
-                        onClick={onClose}
+                        onClick={requestClose}
                         aria-label="Close"
                     >
-                        ×
+
+                        &times;
+
                     </button>
 
                 </div>
@@ -125,22 +150,26 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                 <div className={styles.product}>
 
                     {listing.photos?.[0] && (
+
                         <img
                             src={listing.photos[0]}
                             alt={listing.title}
                         />
+
                     )}
 
                     <div>
 
-                        <strong>{listing.title}</strong>
+                        <strong>
+                            {listing.title}
+                        </strong>
 
-                        <p>
-                            Buy Now price
-                        </p>
+                        <p>Buy Now price</p>
 
                         <strong>
-                            {formatPrice(listing.buyNowPrice)}
+                            {listing.buyNowPrice != null
+                                ? formatPrice(listing.buyNowPrice)
+                                : 'Unavailable'}
                         </strong>
 
                     </div>
@@ -150,21 +179,34 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                 {/* Backend errors */}
 
                 {submitError && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
-                        <strong>Unable to complete purchase</strong>
+
+                        <strong>
+                            Unable to complete purchase
+                        </strong>
 
                         <p>{submitError}</p>
+
                     </div>
+
                 )}
 
-                {/* Delivery options */}
+                {/* ==================================
+                    Delivery options
+                    ================================== */}
 
-                <h3>How do you want to get it?</h3>
+                <h3>
+                    How do you want to get it?
+                </h3>
+
+                {/* Pickup option */}
 
                 {listing.pickupAllowed && (
+
                     <label className={styles.deliveryOption}>
 
                         <input
@@ -173,17 +215,25 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                             value="pickup"
                             checked={delivery === 'pickup'}
                             disabled={isSubmitting}
-                            onChange={() => setDelivery('pickup')}
+                            onChange={() =>
+                                setDelivery('pickup')
+                            }
                         />
 
-                        <span>Pick up from {location}</span>
+                        <span>
+                            Pick up from {location}
+                        </span>
 
                         <strong>Free</strong>
 
                     </label>
+
                 )}
 
+                {/* Shipping option */}
+
                 {listing.shippingCost != null && (
+
                     <label className={styles.deliveryOption}>
 
                         <input
@@ -192,38 +242,53 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                             value="shipping"
                             checked={delivery === 'shipping'}
                             disabled={isSubmitting}
-                            onChange={() => setDelivery('shipping')}
+                            onChange={() =>
+                                setDelivery('shipping')
+                            }
                         />
 
-                        <span>Ship to my address</span>
+                        <span>
+                            Ship to my address
+                        </span>
 
                         <strong>
                             {formatPrice(listing.shippingCost)}
                         </strong>
 
                     </label>
+
                 )}
 
-                {/* Order summary */}
+                {/* ==================================
+                    Order summary
+                    ================================== */}
 
                 <div className={styles.summary}>
 
                     <div>
+
                         <span>Item</span>
 
                         <strong>
-                            {formatPrice(listing.buyNowPrice)}
+                            {listing.buyNowPrice != null
+                                ? formatPrice(listing.buyNowPrice)
+                                : 'Unavailable'}
                         </strong>
+
                     </div>
 
                     <div>
+
                         <span>Delivery</span>
 
                         <strong>
+
                             {delivery === 'pickup'
                                 ? 'Pickup, free'
                                 : formatPrice(deliveryCost)}
+
                         </strong>
+
                     </div>
 
                     <div className={styles.total}>
@@ -231,23 +296,57 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                         <strong>Total</strong>
 
                         <strong>
-                            {formatPrice(total)}
+                            {listing.buyNowPrice != null
+                                ? formatPrice(total)
+                                : 'Unavailable'}
                         </strong>
 
                     </div>
 
                 </div>
 
-                <p className={styles.agreement}>
-                    By confirming, you agree to purchase
-                    this item for {formatPrice(total)}.
-                </p>
+                {/* Purchase agreement */}
+
+                {listing.buyNowPrice != null && (
+
+                    <p className={styles.agreement}>
+
+                        By confirming, you agree to purchase
+                        this item for {formatPrice(total)}.
+
+                    </p>
+
+                )}
+
+                {/* Listing unavailable warning */}
 
                 {unavailable && (
-                    <p className={styles.error}>
+
+                    <p
+                        className={styles.error}
+                        role="alert"
+                    >
+
                         This item is no longer available
                         for purchase.
+
                     </p>
+
+                )}
+
+                {/* Delivery unavailable warning */}
+
+                {!deliveryAvailable && !unavailable && (
+
+                    <p
+                        className={styles.error}
+                        role="alert"
+                    >
+
+                        Please select an available delivery option.
+
+                    </p>
+
                 )}
 
                 {/* Buy Now button */}
@@ -255,27 +354,28 @@ function BuyNowModal({ listing, onClose, onSubmit }) {
                 <button
                     type="submit"
                     className={styles.bidButton}
-                    disabled={
-                        unavailable ||
-                        !deliveryAvailable ||
-                        isSubmitting ||
-                        !onSubmit
-                    }
+                    disabled={!canSubmit}
                 >
+
                     {isSubmitting
                         ? 'Processing...'
-                        : `Buy Now ${formatPrice(total)}`}
+                        : unavailable
+                            ? 'Unavailable'
+                            : `Buy Now ${formatPrice(total)}`}
+
                 </button>
 
-                {/* Cancel */}
+                {/* Cancel button */}
 
                 <button
                     type="button"
                     className={styles.cancelButton}
                     disabled={isSubmitting}
-                    onClick={onClose}
+                    onClick={requestClose}
                 >
+
                     Cancel
+
                 </button>
 
             </form>

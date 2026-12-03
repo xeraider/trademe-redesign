@@ -1,5 +1,7 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+
+import useBottomSheet from '../hooks/useBottomSheet.js';
 import styles from './BidModal.module.css';
 
 const formatPrice = (price) =>
@@ -9,20 +11,28 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
 
     const [amount, setAmount] = useState('');
     const [message, setMessage] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitError, setSubmitError] = useState('');
 
-    const dialogRef = useRef(null);
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
+    const [submitError, setSubmitError] =
+        useState('');
 
-        dialog.showModal();
+    // Shared Desktop Modal / Mobile Bottom Sheet
 
-        return () => dialog.close();
-    }, []);
+    const {
+        dialogRef,
+        requestClose,
+        dialogHandlers,
+        handleHandlers
+    } = useBottomSheet({
+        onClose,
+        disabled: isSubmitting
+    });
 
+    // ==========================================
     // Validate offer amount
+    // ==========================================
 
     const offerAmount = Number(amount);
 
@@ -36,7 +46,9 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
         listing.buyNowPrice != null &&
         offerAmount >= listing.buyNowPrice;
 
+    // ==========================================
     // Check listing availability
+    // ==========================================
 
     const unavailable =
         listing.status !== 'open' ||
@@ -44,23 +56,25 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
         !listing.acceptsOffers ||
         listing.buyNowPrice == null;
 
-    // Submit offer
+    const canSubmit =
+        !invalidAmount &&
+        !offerTooHigh &&
+        !unavailable &&
+        !isSubmitting &&
+        Boolean(onSubmit);
+
+    // ==========================================
+    // Submit offer to Backend
+    // ==========================================
 
     const handleSubmit = async (event) => {
 
         event.preventDefault();
 
-        if (
-            invalidAmount ||
-            offerTooHigh ||
-            unavailable ||
-            isSubmitting ||
-            !onSubmit
-        ) {
-            return;
-        }
+        if (!canSubmit) return;
 
         try {
+
             setIsSubmitting(true);
             setSubmitError('');
 
@@ -72,26 +86,23 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
         } catch (err) {
 
             setSubmitError(
-                err.message || 'Unable to send offer'
+                err.message ||
+                'Unable to send offer'
             );
 
         } finally {
+
             setIsSubmitting(false);
         }
     };
 
     return (
+
         <dialog
             ref={dialogRef}
             className={styles.dialog}
             aria-label="Make an offer"
-            onCancel={(event) => {
-                event.preventDefault();
-
-                if (!isSubmitting) {
-                    onClose();
-                }
-            }}
+            {...dialogHandlers}
         >
 
             <form
@@ -99,7 +110,19 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                 onSubmit={handleSubmit}
             >
 
-                {/* Header */}
+                {/* Mobile swipe-down handle */}
+
+                <div
+                    className={styles.sheetHandle}
+                    aria-hidden="true"
+                    {...handleHandlers}
+                >
+
+                    <span />
+
+                </div>
+
+                {/* Modal header */}
 
                 <div className={styles.header}>
 
@@ -109,39 +132,57 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                         type="button"
                         className={styles.close}
                         disabled={isSubmitting}
-                        onClick={onClose}
+                        onClick={requestClose}
                         aria-label="Close"
                     >
-                        ×
+
+                        &times;
+
                     </button>
 
                 </div>
 
-                {/* Product information */}
+                {/* ==================================
+                    Product information
+                    ================================== */}
 
                 <div className={styles.product}>
 
                     {listing.photos?.[0] && (
+
                         <img
                             src={listing.photos[0]}
                             alt={listing.title}
                         />
+
                     )}
 
                     <div>
 
-                        <strong>{listing.title}</strong>
+                        <strong>
+                            {listing.title}
+                        </strong>
 
                         <p>
+
                             Current bid{' '}
+
                             {formatPrice(listing.currentBid)}
+
                         </p>
 
                         {listing.buyNowPrice != null && (
+
                             <p>
+
                                 Buy Now{' '}
-                                {formatPrice(listing.buyNowPrice)}
+
+                                {formatPrice(
+                                    listing.buyNowPrice
+                                )}
+
                             </p>
+
                         )}
 
                     </div>
@@ -151,36 +192,53 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                 {/* Backend error */}
 
                 {submitError && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
-                        <strong>Unable to send offer</strong>
+
+                        <strong>
+                            Unable to send offer
+                        </strong>
 
                         <p>{submitError}</p>
+
                     </div>
+
                 )}
 
-                {/* Offer validation */}
+                {/* ==================================
+                    Offer validation
+                    ================================== */}
 
                 {amount !== '' && invalidAmount && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
+
                         Enter a valid amount greater than $0
                         with no more than two decimal places.
+
                     </div>
+
                 )}
 
                 {offerTooHigh && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
+
                         Your offer must be less than{' '}
+
                         {formatPrice(listing.buyNowPrice)}.
+
                     </div>
+
                 )}
 
                 {/* Offer amount */}
@@ -191,11 +249,16 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
 
                     <input
                         type="number"
+                        inputMode="decimal"
                         min="0.01"
                         step="0.01"
                         placeholder="0.00"
                         value={amount}
                         disabled={isSubmitting}
+                        aria-invalid={
+                            amount !== '' &&
+                            (invalidAmount || offerTooHigh)
+                        }
                         onChange={(event) =>
                             setAmount(event.target.value)
                         }
@@ -204,16 +267,22 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                 </label>
 
                 <p className={styles.hint}>
+
                     Your offer must be less than
                     the Buy Now price.
+
                 </p>
 
-                {/* Optional message */}
+                {/* ==================================
+                    Optional message to seller
+                    ================================== */}
 
                 <label className={styles.messageBox}>
 
                     <span>
+
                         Message to seller (optional)
+
                     </span>
 
                     <textarea
@@ -228,12 +297,16 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                     />
 
                     <small>
+
                         {message.length}/500
+
                     </small>
 
                 </label>
 
-                {/* Offer summary */}
+                {/* ==================================
+                    Offer summary
+                    ================================== */}
 
                 <div className={styles.summary}>
 
@@ -242,52 +315,75 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                         <strong>Your offer</strong>
 
                         <strong>
-                            {formatPrice(offerAmount)}
+
+                            {invalidAmount
+                                ? '—'
+                                : formatPrice(offerAmount)}
+
                         </strong>
 
                     </div>
 
                 </div>
 
+                {/* Offer agreement */}
+
                 <p className={styles.agreement}>
+
                     The seller can accept or decline your offer.
                     Sending an offer does not complete a purchase.
+
                 </p>
 
+                {/* Listing unavailable warning */}
+
                 {unavailable && (
-                    <p className={styles.error}>
+
+                    <p
+                        className={styles.error}
+                        role="alert"
+                    >
+
                         This listing is no longer
                         accepting offers.
+
                     </p>
+
                 )}
 
-                {/* Submit offer */}
+                {/* ==================================
+                    Submit offer
+                    ================================== */}
 
                 <button
                     type="submit"
                     className={styles.bidButton}
-                    disabled={
-                        invalidAmount ||
-                        offerTooHigh ||
-                        unavailable ||
-                        isSubmitting ||
-                        !onSubmit
-                    }
+                    disabled={!canSubmit}
                 >
+
                     {isSubmitting
                         ? 'Sending offer...'
-                        : `Send offer ${formatPrice(offerAmount)}`}
+                        : unavailable
+                            ? 'Unavailable'
+                            : invalidAmount
+                                ? 'Send offer'
+                                : `Send offer ${formatPrice(
+                                    offerAmount
+                                )}`}
+
                 </button>
 
-                {/* Cancel */}
+                {/* Cancel button */}
 
                 <button
                     type="button"
                     className={styles.cancelButton}
                     disabled={isSubmitting}
-                    onClick={onClose}
+                    onClick={requestClose}
                 >
+
                     Cancel
+
                 </button>
 
             </form>
