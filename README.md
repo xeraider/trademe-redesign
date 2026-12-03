@@ -1,3 +1,108 @@
+## UX Team Handover – Running the Application
+
+### Prerequisites
+
+Ensure the following are installed:
+
+- Git
+- Node.js and npm
+- MongoDB Community Server
+- MongoDB Compass (optional, for viewing database records)
+
+MongoDB must be running before starting the application.
+A replica set is required for bidding and purchasing functionality.
+
+### 1. Clone or update the repository
+
+If you have not already cloned the repository:
+
+```bash
+git clone https://github.com/xeraider/trademe-redesign.git
+cd trademe-redesign
+```
+
+If you already have the repository:
+
+```bash
+git switch main
+git pull origin main
+```
+
+### 2. Install dependencies
+
+From the project root, run:
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root with the following:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/trademe
+SESSION_SECRET=trademe-local-development-secret
+PORT=5000
+```
+
+If using a MongoDB replica set, update `MONGODB_URI` to
+match your replica set configuration.
+
+Do not commit the `.env` file to GitHub.
+
+### 4. Seed the database
+
+Populate the database with sample listings and a test account:
+
+```bash
+npm run seed
+```
+
+Note: Running this command again may reset existing sample
+listing data and the test account password.
+
+### 5. Start the application
+
+```bash
+npm run dev:all
+```
+
+This starts both the React frontend and Express backend.
+
+| Service | URL |
+| --- | --- |
+| Application | http://localhost:5173 |
+| Backend | http://localhost:5000 |
+| Database health check | http://localhost:5173/api/health |
+
+### 6. Test account
+
+A development test account is created during database seeding.
+
+- Email: `test.user@example.com`
+- Default password: `TradeMeDevOnly123!`
+
+Alternatively, you can register a new account through the
+application.
+
+All bids, purchases and offers are simulated. No real
+payments or financial transactions take place.
+
+### 7. Stopping the application
+
+Press `Ctrl + C` in the terminal.
+
+### Troubleshooting
+
+- Ensure MongoDB is running.
+- Ensure the `.env` file is correctly configured.
+- Ensure dependencies have been installed.
+- Check the terminal for frontend or backend errors.
+- Visit the database health check URL to confirm connectivity.
+- If bidding or purchasing fails, verify that MongoDB is
+  running as a replica set.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
