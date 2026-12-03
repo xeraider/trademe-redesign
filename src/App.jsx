@@ -62,12 +62,11 @@ const App = () => {
                         path="/signup"
                         element={<CreateAccount />}
                     />
+
                     <Route
                         path="/watchlist"
                         element={<Watchlist />}
                     />
-
-            </Routes>
 
                 </Routes>
 
