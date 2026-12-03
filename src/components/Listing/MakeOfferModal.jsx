@@ -53,8 +53,7 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
     const unavailable =
         listing.status !== 'open' ||
         new Date(listing.closesAt) <= new Date() ||
-        !listing.acceptsOffers ||
-        listing.buyNowPrice == null;
+        !listing.acceptsOffers;
 
     const canSubmit =
         !invalidAmount &&
@@ -267,10 +266,9 @@ function MakeOfferModal({ listing, onClose, onSubmit }) {
                 </label>
 
                 <p className={styles.hint}>
-
-                    Your offer must be less than
-                    the Buy Now price.
-
+                    {listing.buyNowPrice != null
+                        ? 'Your offer must be less than the Buy Now price.'
+                        : 'Enter the amount you would like to offer the seller.'}
                 </p>
 
                 {/* ==================================

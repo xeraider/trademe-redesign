@@ -135,3 +135,34 @@ test('Reject invalid message type', () => {
         });
     }, /Invalid message/);
 });
+
+test('Accept offer without Buy Now price', () => {
+    const result = validateOffer(
+        { ...listing, buyNowPrice: null },
+        { amount: 180 }
+    );
+
+    assert.equal(result.amount, 180);
+});
+
+test('Reject zero offer without Buy Now price', () => {
+    assert.throws(() => {
+        validateOffer(
+            { ...listing, buyNowPrice: null },
+            { amount: 0 }
+        );
+    }, /greater than/);
+});
+
+test('Reject disabled offers without Buy Now price', () => {
+    assert.throws(() => {
+        validateOffer(
+            {
+                ...listing,
+                buyNowPrice: null,
+                acceptsOffers: false
+            },
+            { amount: 180 }
+        );
+    }, /does not accept offers/);
+});
