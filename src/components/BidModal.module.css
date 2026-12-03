@@ -1,8 +1,13 @@
 
+/* ==========================================
+   Desktop Modal
+   ========================================== */
+
 .dialog {
     width: 460px;
     max-width: calc(100vw - 32px);
     max-height: calc(100dvh - 32px);
+
     margin: auto;
     padding: 0;
 
@@ -13,7 +18,11 @@
     color: var(--color-ink);
 
     font-family: var(--font-body);
+
     box-sizing: border-box;
+
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
 }
 
 .dialog::backdrop {
@@ -23,6 +32,7 @@
 .modal {
     display: flex;
     flex-direction: column;
+
     gap: 12px;
     padding: 20px;
 }
@@ -31,10 +41,22 @@
     box-sizing: border-box;
 }
 
+/* Mobile handle hidden on Desktop */
+
+.sheetHandle {
+    display: none;
+}
+
+/* ==========================================
+   Modal Header
+   ========================================== */
+
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
+    gap: 8px;
 }
 
 .header h2 {
@@ -43,8 +65,16 @@
 }
 
 .close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     width: 44px;
     height: 44px;
+
+    flex-shrink: 0;
+
+    padding: 0;
 
     border: none;
     border-radius: 50%;
@@ -53,16 +83,28 @@
     color: var(--color-ink);
 
     font-size: 24px;
+
     cursor: pointer;
 }
 
-/* Product summary */
+.close:hover:not(:disabled) {
+    background: #f1f1f1;
+}
+
+.close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   Product Summary
+   ========================================== */
 
 .product {
     display: flex;
     align-items: center;
-    gap: 12px;
 
+    gap: 12px;
     padding: 10px;
 
     border: 1px solid var(--color-border);
@@ -70,10 +112,21 @@
 }
 
 .product img {
+    display: block;
+
     width: 76px;
     height: 64px;
+
+    flex-shrink: 0;
+
     object-fit: cover;
+
     border-radius: var(--radius-lg);
+}
+
+.product > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .product strong {
@@ -83,15 +136,19 @@
 .product p {
     font-size: 12px;
     margin: 4px 0;
+
+    line-height: 1.4;
 }
 
-/* Bid amount */
+/* ==========================================
+   Bid / Offer Amount
+   ========================================== */
 
 .amountBox {
     display: flex;
     flex-direction: column;
-    gap: 8px;
 
+    gap: 8px;
     padding: 16px;
 
     border: 1px solid var(--color-border);
@@ -105,25 +162,40 @@
 
 .amountBox input {
     width: 100%;
+    min-width: 0;
+
+    padding: 0;
+
     border: none;
 
     background: transparent;
     color: var(--color-ink);
 
     font-family: inherit;
+
     font-size: 32px;
     font-weight: var(--weight-semibold);
 }
 
 .amountBox:focus-within {
     border-color: var(--color-primary);
+
+    box-shadow:
+        0 0 0 1px var(--color-primary);
+}
+
+.amountBox input:focus {
+    outline: none;
 }
 
 .hint,
 .agreement {
-    font-size: 12px;
-    color: var(--color-text-muted);
     margin: 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: var(--color-text-muted);
 }
 
 .modal h3 {
@@ -131,11 +203,14 @@
     margin: 4px 0 0;
 }
 
-/* Delivery */
+/* ==========================================
+   Delivery Options
+   ========================================== */
 
 .deliveryOption {
     display: flex;
     align-items: center;
+
     gap: 8px;
 
     min-height: 44px;
@@ -145,6 +220,7 @@
     border-radius: var(--radius-lg);
 
     font-size: 12px;
+
     cursor: pointer;
 }
 
@@ -153,28 +229,43 @@
 }
 
 .deliveryOption input {
+    flex-shrink: 0;
+
     accent-color: var(--color-primary);
 }
 
+.deliveryOption span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .deliveryOption strong {
+    flex-shrink: 0;
+
     margin-left: auto;
 }
 
-/* Summary */
+/* ==========================================
+   Order Summary
+   ========================================== */
 
 .summary {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+
     overflow: hidden;
 }
 
 .summary > div {
     display: flex;
     justify-content: space-between;
+    align-items: center;
 
+    gap: 12px;
     padding: 12px;
 
     border-bottom: 1px solid var(--color-border);
+
     font-size: 13px;
 }
 
@@ -186,11 +277,17 @@
     font-weight: var(--weight-semibold);
 }
 
-/* Action buttons */
+/* ==========================================
+   Action Buttons
+   ========================================== */
 
 .bidButton,
 .editButton,
 .cancelButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     min-height: 44px;
     padding: 10px 16px;
 
@@ -199,56 +296,80 @@
     font-family: inherit;
     font-weight: var(--weight-semibold);
 
+    line-height: 1.3;
+    text-align: center;
+
     cursor: pointer;
 }
 
 .bidButton {
     width: 100%;
+
     border: none;
 
     background: var(--color-primary);
     color: var(--color-surface);
 }
 
-.bidButton:disabled {
+.bidButton:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.bidButton:disabled,
+.editButton:disabled,
+.cancelButton:disabled {
     opacity: 0.4;
+
     cursor: not-allowed;
 }
 
 .actions {
     display: flex;
+
     gap: 8px;
 }
 
 .actions button {
     flex: 1;
+
+    min-width: 0;
 }
 
 .editButton {
     background: var(--color-surface);
     color: var(--color-ink);
+
     border: 1px solid var(--color-border);
 }
 
 .cancelButton {
-    border: none;
     background: var(--color-ink);
     color: var(--color-surface);
+
+    border: none;
 }
+
+/* ==========================================
+   Error Messages
+   ========================================== */
 
 .error {
     padding: 12px;
+
     border: 1px solid currentColor;
     border-radius: var(--radius-lg);
+
     font-size: 13px;
+    line-height: 1.5;
 }
 
 .error p {
     margin: 4px 0 0;
 }
 
-
-/* Bid Success Modal */
+/* ==========================================
+   Bid Success Modal
+   ========================================== */
 
 .successHeader {
     display: flex;
@@ -259,9 +380,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+
     gap: 10px;
 
     text-align: center;
+
     padding-bottom: 12px;
 }
 
@@ -272,6 +395,8 @@
 
     width: 64px;
     height: 64px;
+
+    flex-shrink: 0;
 
     border: 2px solid currentColor;
     border-radius: 50%;
@@ -288,15 +413,18 @@
 }
 
 .successMessage {
-    color: var(--color-success, #218739);
-    font-weight: var(--weight-semibold);
     margin: 0;
+
+    color: var(--color-success, #218739);
+
+    font-weight: var(--weight-semibold);
 }
 
 .successLink {
     min-height: 44px;
 
     background: transparent;
+
     border: none;
 
     color: var(--color-primary);
@@ -309,17 +437,22 @@
 
 .successLink:disabled {
     opacity: 0.5;
+
     cursor: not-allowed;
 }
 
-
-/* Outbid warning */
+/* ==========================================
+   Outbid Warning
+   ========================================== */
 
 .priceWarning {
     padding: 12px 16px;
 
-    background: var(--color-warning-bg, #fff3d6);
-    color: var(--color-warning-text, #805500);
+    background:
+        var(--color-warning-bg, #fff3d6);
+
+    color:
+        var(--color-warning-text, #805500);
 
     border: 1px solid currentColor;
     border-radius: var(--radius-lg);
@@ -336,7 +469,9 @@
     margin: 6px 0 0;
 }
 
-/* Purchase failure */
+/* ==========================================
+   Purchase Failure
+   ========================================== */
 
 .failureIcon {
     display: flex;
@@ -345,6 +480,8 @@
 
     width: 64px;
     height: 64px;
+
+    flex-shrink: 0;
 
     border: 2px solid currentColor;
     border-radius: 50%;
@@ -356,18 +493,23 @@
 }
 
 .failureMessage {
-    color: var(--color-error, #b91c1c);
-    font-weight: var(--weight-semibold);
-    text-align: center;
     margin: 0;
+
+    color: var(--color-error, #b91c1c);
+
+    font-weight: var(--weight-semibold);
+
+    text-align: center;
 }
 
-
-/* Make an Offer Modal */
+/* ==========================================
+   Make an Offer Modal
+   ========================================== */
 
 .messageBox {
     display: flex;
     flex-direction: column;
+
     gap: 8px;
 
     font-size: 13px;
@@ -393,15 +535,487 @@
     font-size: 13px;
 
     resize: vertical;
+
     box-sizing: border-box;
 }
 
 .messageBox textarea:focus {
     outline: 1px solid var(--color-primary);
+
     border-color: var(--color-primary);
 }
 
 .messageBox small {
     color: var(--color-text-muted);
+
     text-align: right;
+}
+
+/* ==========================================
+   Keyboard Accessibility
+   ========================================== */
+
+.dialog button:focus-visible,
+.dialog a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ==========================================
+   MOBILE BOTTOM SHEET
+   Screens 768px and below
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    /* Position modal at bottom of screen */
+
+    .dialog {
+        position: fixed;
+
+        inset: auto 0 0;
+
+        width: 100%;
+        max-width: none;
+
+        max-height: calc(100dvh - 16px);
+
+        margin: 0;
+        padding: 0;
+
+        border: none;
+
+        border-radius: 20px 20px 0 0;
+
+        background: var(--color-surface);
+
+        box-shadow:
+            0 -4px 24px rgba(0, 0, 0, 0.18);
+
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        overscroll-behavior-y: contain;
+
+        scroll-padding-bottom: 24px;
+
+        animation:
+            bottomSheetEnter 0.25s ease-out;
+    }
+
+    .dialog::backdrop {
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    .modal {
+        width: 100%;
+
+        gap: 12px;
+
+        padding:
+            8px
+            16px
+            calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ======================================
+       Swipe-down Handle
+       ====================================== */
+
+    .sheetHandle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        min-height: 28px;
+
+        flex-shrink: 0;
+
+        margin: -8px 0 -8px;
+
+        touch-action: none;
+        user-select: none;
+
+        cursor: grab;
+    }
+
+    .sheetHandle:active {
+        cursor: grabbing;
+    }
+
+    .sheetHandle span {
+        display: block;
+
+        width: 36px;
+        height: 4px;
+
+        border-radius: var(--radius-pill);
+
+        background: #bdbdbd;
+    }
+
+    /* ======================================
+       Mobile Header
+       ====================================== */
+
+    .header {
+        gap: 8px;
+    }
+
+    .header h2 {
+        font-size: 20px;
+        line-height: 1.3;
+    }
+
+    .close {
+        width: 44px;
+        height: 44px;
+
+        font-size: 26px;
+    }
+
+    /* ======================================
+       Mobile Product Summary
+       ====================================== */
+
+    .product {
+        gap: 10px;
+
+        padding: 10px;
+
+        border-radius: 10px;
+    }
+
+    .product img {
+        width: 68px;
+        height: 62px;
+
+        border-radius: 8px;
+    }
+
+    .product strong {
+        font-size: 14px;
+    }
+
+    .product p {
+        margin: 3px 0;
+
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    /* ======================================
+       Mobile Bid Amount
+       ====================================== */
+
+    .amountBox {
+        gap: 6px;
+
+        padding: 12px 14px;
+
+        border-radius: 10px;
+    }
+
+    .amountBox span {
+        font-size: 12px;
+    }
+
+    .amountBox input {
+        font-size: 28px;
+        line-height: 1.3;
+    }
+
+    /* Remove number input spinner controls */
+
+    .amountBox input[type="number"] {
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+
+    .amountBox input::-webkit-inner-spin-button,
+    .amountBox input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .hint,
+    .agreement {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .modal h3 {
+        font-size: 14px;
+
+        margin: 2px 0 0;
+    }
+
+    /* ======================================
+       Mobile Delivery Options
+       ====================================== */
+
+    .deliveryOption {
+        min-height: 48px;
+
+        gap: 8px;
+
+        padding: 10px 12px;
+
+        border-radius: 10px;
+
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .deliveryOption input {
+        width: 18px;
+        height: 18px;
+
+        margin: 0;
+    }
+
+    .deliveryOption:has(input:checked) {
+        background: #f5f5ff;
+
+        border-color: var(--color-primary);
+    }
+
+    /* ======================================
+       Mobile Summary
+       ====================================== */
+
+    .summary {
+        border-radius: 10px;
+    }
+
+    .summary > div {
+        padding: 10px 12px;
+
+        font-size: 13px;
+    }
+
+    .summary > div.total {
+        padding: 12px;
+
+        font-size: 15px;
+    }
+
+    /* ======================================
+       Mobile Action Buttons
+       ====================================== */
+
+    .bidButton,
+    .editButton,
+    .cancelButton {
+        min-height: 46px;
+
+        padding: 10px 14px;
+
+        font-size: 14px;
+    }
+
+    .bidButton {
+        width: 100%;
+
+        min-height: 48px;
+    }
+
+    .actions {
+        gap: 8px;
+    }
+
+    .actions button {
+        flex: 1;
+    }
+
+    /* ======================================
+       Mobile Error and Outbid States
+       ====================================== */
+
+    .error {
+        padding: 10px 12px;
+
+        background: #fef2f2;
+
+        border: 1px solid #e6b7b7;
+        border-radius: 8px;
+
+        color: var(--color-error, #b91c1c);
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .priceWarning {
+        padding: 10px 12px;
+
+        border-radius: 8px;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* ======================================
+       Mobile Success Bottom Sheet
+       ====================================== */
+
+    .successHeader {
+        margin-bottom: -4px;
+    }
+
+    .successContent {
+        gap: 10px;
+
+        padding: 4px 0 12px;
+    }
+
+    .successIcon {
+        width: 64px;
+        height: 64px;
+
+        background: #e9f7ee;
+
+        color: var(--color-success, #218739);
+
+        border: none;
+
+        font-size: 36px;
+    }
+
+    .successContent h2 {
+        font-size: 24px;
+        line-height: 1.3;
+    }
+
+    .successMessage {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .successLink {
+        min-height: 44px;
+
+        font-size: 14px;
+    }
+
+    /* ======================================
+       Mobile Purchase Failure
+       ====================================== */
+
+    .failureIcon {
+        width: 64px;
+        height: 64px;
+
+        background: #fce8e8;
+
+        border: none;
+
+        color: var(--color-error, #b91c1c);
+
+        font-size: 36px;
+    }
+
+    .failureMessage {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* ======================================
+       Mobile Make an Offer
+       ====================================== */
+
+    .messageBox {
+        font-size: 13px;
+    }
+
+    .messageBox textarea {
+        min-height: 100px;
+
+        padding: 12px;
+
+        border-radius: 10px;
+
+        /* Avoid automatic zoom on iOS */
+
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    .messageBox small {
+        font-size: 11px;
+    }
+}
+
+/* ==========================================
+   Bottom Sheet Animation
+   ========================================== */
+
+@keyframes bottomSheetEnter {
+
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   Smaller Mobile Devices
+   ========================================== */
+
+@media (max-width: 360px) {
+
+    .modal {
+        gap: 10px;
+
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .product img {
+        width: 58px;
+        height: 54px;
+    }
+
+    .product strong {
+        font-size: 13px;
+    }
+
+    .amountBox input {
+        font-size: 26px;
+    }
+
+    .deliveryOption {
+        font-size: 12px;
+
+        padding: 8px 10px;
+    }
+
+    .summary > div {
+        padding: 10px;
+    }
+
+    .bidButton,
+    .editButton,
+    .cancelButton {
+        font-size: 13px;
+    }
+}
+
+/* ==========================================
+   Reduced Motion Accessibility
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dialog {
+        animation: none;
+    }
 }

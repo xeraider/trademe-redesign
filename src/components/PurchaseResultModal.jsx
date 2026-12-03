@@ -1,5 +1,5 @@
 
-import { useEffect, useRef } from 'react';
+import useBottomSheet from '../hooks/useBottomSheet.js';
 import styles from './BidModal.module.css';
 
 const formatPrice = (price) =>
@@ -11,19 +11,25 @@ function PurchaseResultModal({
     onRetry
 }) {
 
-    const dialogRef = useRef(null);
+    const {
+        listing,
+        purchase,
+        success
+    } = result;
 
-    const { listing, purchase, success } = result;
+    // Shared Desktop Modal / Mobile Bottom Sheet
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
-
-        dialog.showModal();
-
-        return () => dialog.close();
-    }, []);
+    const {
+        dialogRef,
+        requestClose,
+        dialogHandlers,
+        handleHandlers
+    } = useBottomSheet({
+        onClose
+    });
 
     return (
+
         <dialog
             ref={dialogRef}
             className={styles.dialog}
@@ -32,23 +38,36 @@ function PurchaseResultModal({
                     ? 'Purchase successful'
                     : 'Payment failed'
             }
-            onCancel={(event) => {
-                event.preventDefault();
-                onClose();
-            }}
+            {...dialogHandlers}
         >
 
             <div className={styles.modal}>
+
+                {/* Mobile swipe-down handle */}
+
+                <div
+                    className={styles.sheetHandle}
+                    aria-hidden="true"
+                    {...handleHandlers}
+                >
+
+                    <span />
+
+                </div>
+
+                {/* Close button */}
 
                 <div className={styles.successHeader}>
 
                     <button
                         type="button"
                         className={styles.close}
-                        onClick={onClose}
+                        onClick={requestClose}
                         aria-label="Close"
                     >
-                        ×
+
+                        &times;
+
                     </button>
 
                 </div>
@@ -56,12 +75,18 @@ function PurchaseResultModal({
                 {/* Development preview */}
 
                 {result.preview && (
+
                     <p className={styles.hint}>
+
                         Design preview — no purchase submitted
+
                     </p>
+
                 )}
 
-                {/* Purchase result */}
+                {/* ==================================
+                    Purchase result
+                    ================================== */}
 
                 <div className={styles.successContent}>
 
@@ -73,13 +98,17 @@ function PurchaseResultModal({
                         }
                         aria-hidden="true"
                     >
+
                         {success ? '✓' : '!'}
+
                     </div>
 
                     <h2>
+
                         {success
                             ? 'Purchase successful'
                             : 'Payment failed'}
+
                     </h2>
 
                     <p
@@ -89,9 +118,11 @@ function PurchaseResultModal({
                                 : styles.failureMessage
                         }
                     >
+
                         {success
                             ? "You've purchased this item!"
                             : "We couldn't complete your purchase."}
+
                     </p>
 
                 </div>
@@ -101,105 +132,161 @@ function PurchaseResultModal({
                 <div className={styles.product}>
 
                     {listing.photos?.[0] && (
+
                         <img
                             src={listing.photos[0]}
                             alt={listing.title}
                         />
+
                     )}
 
                     <div>
 
-                        <strong>{listing.title}</strong>
+                        <strong>
+                            {listing.title}
+                        </strong>
 
                         <p>
+
                             Buy Now price{' '}
+
                             {formatPrice(listing.buyNowPrice)}
+
                         </p>
 
                     </div>
 
                 </div>
 
-                {/* Successful purchase */}
+                {/* ==================================
+                    Successful purchase
+                    ================================== */}
 
                 {success ? (
+
                     <>
 
                         <div className={styles.summary}>
 
+                            {/* Item price */}
+
                             <div>
+
                                 <span>Item</span>
+
                                 <strong>
                                     {formatPrice(purchase.amount)}
                                 </strong>
+
                             </div>
 
+                            {/* Delivery price */}
+
                             <div>
+
                                 <span>Delivery</span>
 
                                 <strong>
+
                                     {purchase.delivery === 'pickup'
                                         ? 'Pickup, free'
                                         : formatPrice(
                                             purchase.shippingCost
                                         )}
+
                                 </strong>
+
                             </div>
 
+                            {/* Total */}
+
                             <div className={styles.total}>
+
                                 <strong>Total</strong>
 
                                 <strong>
                                     {formatPrice(purchase.total)}
                                 </strong>
+
                             </div>
 
                         </div>
 
+                        {/* Simulated payment notice */}
+
                         <p className={styles.agreement}>
+
                             This is a simulated purchase.
                             No real payment has been taken.
+
                         </p>
+
+                        {/* Done button */}
 
                         <button
                             type="button"
                             className={styles.bidButton}
-                            onClick={onClose}
+                            onClick={requestClose}
                         >
+
                             Done
+
                         </button>
 
                     </>
+
                 ) : (
+
                     <>
 
-                        <p className={styles.error} role="alert">
+                        {/* ==================================
+                            Payment failure
+                            ================================== */}
+
+                        <p
+                            className={styles.error}
+                            role="alert"
+                        >
+
                             {result.message ||
                                 'Payment failed. Please try again.'}
+
                         </p>
 
                         <p className={styles.hint}>
+
                             No payment has been taken.
                             Please try again.
+
                         </p>
+
+                        {/* Retry purchase */}
 
                         <button
                             type="button"
                             className={styles.bidButton}
                             onClick={onRetry}
+                            disabled={!onRetry}
                         >
+
                             Try again
+
                         </button>
+
+                        {/* Cancel */}
 
                         <button
                             type="button"
                             className={styles.cancelButton}
-                            onClick={onClose}
+                            onClick={requestClose}
                         >
+
                             Cancel
+
                         </button>
 
                     </>
+
                 )}
 
             </div>

@@ -1,5 +1,7 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+
+import useBottomSheet from '../hooks/useBottomSheet.js';
 import styles from './BidModal.module.css';
 
 const formatPrice = (price) =>
@@ -8,10 +10,15 @@ const formatPrice = (price) =>
 function BidModal({ listing, onClose, onSubmit }) {
 
     const [initialBid] = useState(listing.currentBid);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitError, setSubmitError] = useState('');
 
-    const bidChanged = listing.currentBid > initialBid;
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
+
+    const [submitError, setSubmitError] =
+        useState('');
+
+    const bidChanged =
+        listing.currentBid > initialBid;
 
     const minimumBid = Math.round(
         (listing.currentBid + 1) * 100
@@ -22,19 +29,28 @@ function BidModal({ listing, onClose, onSubmit }) {
     );
 
     const [delivery, setDelivery] = useState(
-        listing.pickupAllowed ? 'pickup' : 'shipping'
+        listing.pickupAllowed
+            ? 'pickup'
+            : 'shipping'
     );
 
-    const dialogRef = useRef(null);
     const inputRef = useRef(null);
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
+    // Shared Desktop Modal / Mobile Bottom Sheet
 
-        dialog.showModal();
+    const {
+        dialogRef,
+        requestClose,
+        dialogHandlers,
+        handleHandlers
+    } = useBottomSheet({
+        onClose,
+        disabled: isSubmitting
+    });
 
-        return () => dialog.close();
-    }, []);
+    // ==========================================
+    // Bid validation
+    // ==========================================
 
     const bidAmount = Number(amount);
 
@@ -69,24 +85,26 @@ function BidModal({ listing, onClose, onSubmit }) {
         listing.status !== 'open' ||
         new Date(listing.closesAt) <= new Date();
 
+    const canSubmit =
+        !bidTooLow &&
+        !invalidPrecision &&
+        deliveryAvailable &&
+        !auctionClosed &&
+        !isSubmitting &&
+        Boolean(onSubmit);
+
+    // ==========================================
     // Submit bid to Backend
+    // ==========================================
 
     const handleSubmit = async (event) => {
 
         event.preventDefault();
 
-        if (
-            bidTooLow ||
-            invalidPrecision ||
-            !deliveryAvailable ||
-            auctionClosed ||
-            isSubmitting ||
-            !onSubmit
-        ) {
-            return;
-        }
+        if (!canSubmit) return;
 
         try {
+
             setIsSubmitting(true);
             setSubmitError('');
 
@@ -98,32 +116,41 @@ function BidModal({ listing, onClose, onSubmit }) {
         } catch (err) {
 
             setSubmitError(
-                err.message || 'Failed to place bid'
+                err.message ||
+                'Failed to place bid'
             );
 
         } finally {
+
             setIsSubmitting(false);
         }
     };
 
     return (
+
         <dialog
             ref={dialogRef}
             className={styles.dialog}
             aria-label="Place a bid"
-            onCancel={(event) => {
-                event.preventDefault();
-
-                if (!isSubmitting) {
-                    onClose();
-                }
-            }}
+            {...dialogHandlers}
         >
 
             <form
                 className={styles.modal}
                 onSubmit={handleSubmit}
             >
+
+                {/* Mobile swipe-down handle */}
+
+                <div
+                    className={styles.sheetHandle}
+                    aria-hidden="true"
+                    {...handleHandlers}
+                >
+
+                    <span />
+
+                </div>
 
                 {/* Modal header */}
 
@@ -135,10 +162,12 @@ function BidModal({ listing, onClose, onSubmit }) {
                         type="button"
                         className={styles.close}
                         disabled={isSubmitting}
-                        onClick={onClose}
+                        onClick={requestClose}
                         aria-label="Close"
                     >
-                        ×
+
+                        &times;
+
                     </button>
 
                 </div>
@@ -148,24 +177,35 @@ function BidModal({ listing, onClose, onSubmit }) {
                 <div className={styles.product}>
 
                     {listing.photos?.[0] && (
+
                         <img
                             src={listing.photos[0]}
                             alt={listing.title}
                         />
+
                     )}
 
                     <div>
 
-                        <strong>{listing.title}</strong>
+                        <strong>
+                            {listing.title}
+                        </strong>
 
                         <p>
-                            Current bid {formatPrice(listing.currentBid)}
+
+                            Current bid{' '}
+                            {formatPrice(listing.currentBid)}
 
                             {listing.buyNowPrice != null &&
-                                ` · Buy Now ${formatPrice(listing.buyNowPrice)}`}
+                                ` · Buy Now ${formatPrice(
+                                    listing.buyNowPrice
+                                )}`}
+
                         </p>
 
-                        <p>{listing.bidCount} bids</p>
+                        <p>
+                            {listing.bidCount} bids
+                        </p>
 
                     </div>
 
@@ -174,19 +214,26 @@ function BidModal({ listing, onClose, onSubmit }) {
                 {/* Backend error */}
 
                 {submitError && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
-                        <strong>Unable to place bid</strong>
+
+                        <strong>
+                            Unable to place bid
+                        </strong>
 
                         <p>{submitError}</p>
+
                     </div>
+
                 )}
 
                 {/* Outbid warning */}
 
                 {bidChanged && (
+
                     <div
                         className={styles.priceWarning}
                         role="alert"
@@ -197,38 +244,57 @@ function BidModal({ listing, onClose, onSubmit }) {
                         </strong>
 
                         <p>
+
                             Another bidder has placed a higher bid.
+
                             The new minimum bid is{' '}
                             {formatPrice(minimumBid)}.
+
                         </p>
 
                     </div>
+
                 )}
 
                 {/* Minimum bid validation */}
 
                 {bidTooLow && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
-                        <strong>Your bid is too low</strong>
+
+                        <strong>
+                            Your bid is too low
+                        </strong>
 
                         <p>
-                            Enter {formatPrice(minimumBid)} or more.
+
+                            Enter{' '}
+                            {formatPrice(minimumBid)}
+                            {' '}or more.
+
                         </p>
 
                     </div>
+
                 )}
 
+                {/* Decimal precision validation */}
+
                 {!bidTooLow && invalidPrecision && (
+
                     <div
                         className={styles.error}
                         role="alert"
                     >
+
                         Enter an amount with no more
                         than two decimal places.
+
                     </div>
+
                 )}
 
                 {/* Bid amount */}
@@ -240,6 +306,7 @@ function BidModal({ listing, onClose, onSubmit }) {
                     <input
                         ref={inputRef}
                         type="number"
+                        inputMode="decimal"
                         step="0.01"
                         min={minimumBid}
                         value={amount}
@@ -252,15 +319,22 @@ function BidModal({ listing, onClose, onSubmit }) {
                 </label>
 
                 <p className={styles.hint}>
-                    Minimum bid {formatPrice(minimumBid)}.
+
+                    Minimum bid{' '}
+                    {formatPrice(minimumBid)}.
+
                     You can bid more if you want to stay ahead.
+
                 </p>
 
                 {/* Delivery options */}
 
-                <h3>How do you want to get it?</h3>
+                <h3>
+                    How do you want to get it?
+                </h3>
 
                 {listing.pickupAllowed && (
+
                     <label className={styles.deliveryOption}>
 
                         <input
@@ -269,17 +343,25 @@ function BidModal({ listing, onClose, onSubmit }) {
                             value="pickup"
                             checked={delivery === 'pickup'}
                             disabled={isSubmitting}
-                            onChange={() => setDelivery('pickup')}
+                            onChange={() =>
+                                setDelivery('pickup')
+                            }
                         />
 
-                        <span>Pick up from {location}</span>
+                        <span>
+                            Pick up from {location}
+                        </span>
 
-                        <strong>Free</strong>
+                        <strong>
+                            Free
+                        </strong>
 
                     </label>
+
                 )}
 
                 {listing.shippingCost != null && (
+
                     <label className={styles.deliveryOption}>
 
                         <input
@@ -288,16 +370,25 @@ function BidModal({ listing, onClose, onSubmit }) {
                             value="shipping"
                             checked={delivery === 'shipping'}
                             disabled={isSubmitting}
-                            onChange={() => setDelivery('shipping')}
+                            onChange={() =>
+                                setDelivery('shipping')
+                            }
                         />
 
-                        <span>Ship to my address</span>
+                        <span>
+                            Ship to my address
+                        </span>
 
                         <strong>
-                            {formatPrice(listing.shippingCost)}
+
+                            {formatPrice(
+                                listing.shippingCost
+                            )}
+
                         </strong>
 
                     </label>
+
                 )}
 
                 {/* Order summary */}
@@ -305,21 +396,27 @@ function BidModal({ listing, onClose, onSubmit }) {
                 <div className={styles.summary}>
 
                     <div>
+
                         <span>Item</span>
 
                         <strong>
                             {formatPrice(bidAmount)}
                         </strong>
+
                     </div>
 
                     <div>
+
                         <span>Delivery</span>
 
                         <strong>
+
                             {delivery === 'pickup'
                                 ? 'Pickup, free'
                                 : formatPrice(deliveryCost)}
+
                         </strong>
+
                     </div>
 
                     <div className={styles.total}>
@@ -334,18 +431,33 @@ function BidModal({ listing, onClose, onSubmit }) {
 
                 </div>
 
+                {/* Bid agreement */}
+
                 <p className={styles.agreement}>
+
                     If you win, you agree to buy this item for{' '}
-                    {formatPrice(bidAmount)} plus delivery.
+
+                    {formatPrice(bidAmount)}
+
+                    {' '}plus delivery.
+
                     Bids can't be withdrawn.
+
                 </p>
 
                 {/* Auction closed warning */}
 
                 {auctionClosed && (
-                    <p className={styles.error}>
+
+                    <p
+                        className={styles.error}
+                        role="alert"
+                    >
+
                         This auction has closed.
+
                     </p>
+
                 )}
 
                 {/* Submit bid */}
@@ -353,18 +465,13 @@ function BidModal({ listing, onClose, onSubmit }) {
                 <button
                     type="submit"
                     className={styles.bidButton}
-                    disabled={
-                        bidTooLow ||
-                        invalidPrecision ||
-                        !deliveryAvailable ||
-                        auctionClosed ||
-                        isSubmitting ||
-                        !onSubmit
-                    }
+                    disabled={!canSubmit}
                 >
+
                     {isSubmitting
                         ? 'Placing bid...'
                         : `Bid ${formatPrice(total)}`}
+
                 </button>
 
                 {/* Edit and Cancel buttons */}
@@ -376,20 +483,26 @@ function BidModal({ listing, onClose, onSubmit }) {
                         className={styles.editButton}
                         disabled={isSubmitting}
                         onClick={() => {
-                            inputRef.current.focus();
-                            inputRef.current.select();
+
+                            inputRef.current?.focus();
+                            inputRef.current?.select();
+
                         }}
                     >
+
                         Edit amount
+
                     </button>
 
                     <button
                         type="button"
                         className={styles.cancelButton}
                         disabled={isSubmitting}
-                        onClick={onClose}
+                        onClick={requestClose}
                     >
+
                         Cancel
+
                     </button>
 
                 </div>

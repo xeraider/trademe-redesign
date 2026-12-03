@@ -17,6 +17,8 @@
     box-sizing: border-box;
 }
 
+/* Listing details link */
+
 .link {
     display: flex;
     flex-direction: column;
@@ -30,6 +32,8 @@
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
 }
+
+/* Product image */
 
 .imageContainer {
     width: 100%;
@@ -66,6 +70,8 @@
     color: var(--color-text-muted);
     font-size: 13px;
 }
+
+/* Product information */
 
 .content {
     display: flex;
@@ -116,26 +122,56 @@
     padding-top: 6px;
 }
 
+/* Listing action buttons */
+
 .actions {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
     padding: 0 12px 12px;
 }
 
+/* Shared button styles */
+
 .compareButton,
-.selectedButton {
-    width: 100%;
+.selectedButton,
+.viewListingButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1 1 92px;
+
+    min-width: 0;
     min-height: 44px;
 
-    padding: 10px 16px;
+    padding: 10px 8px;
+
+    box-sizing: border-box;
 
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
 
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: var(--weight-semibold);
+    line-height: 1.2;
+
+    text-align: center;
+    text-decoration: none;
 
     cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
+
+/* Compare button - original yellow */
 
 .compareButton {
     background: #ffdf76;
@@ -146,10 +182,33 @@
     background: #ffd34f;
 }
 
+/* Selected Compare button */
+
 .selectedButton {
     background: var(--color-primary);
     color: #ffffff;
 }
+
+.selectedButton:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+/* View listing button */
+
+.viewListingButton {
+    background: transparent;
+
+    border: 1px solid var(--color-primary);
+
+    color: var(--color-primary);
+}
+
+.viewListingButton:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+}
+
+/* Disabled state */
 
 .compareButton:disabled,
 .selectedButton:disabled {
@@ -157,14 +216,27 @@
     cursor: not-allowed;
 }
 
+/* Keyboard accessibility */
+
 .compareButton:focus-visible,
-.selectedButton:focus-visible {
+.selectedButton:focus-visible,
+.viewListingButton:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
 
+/* Reduced motion accessibility */
+
 @media (prefers-reduced-motion: reduce) {
-    .image {
+
+    .image,
+    .compareButton,
+    .selectedButton,
+    .viewListingButton {
         transition: none;
+    }
+
+    .link:hover .image {
+        transform: none;
     }
 }
