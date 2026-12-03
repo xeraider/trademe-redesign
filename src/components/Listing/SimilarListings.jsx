@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react';
-import ListingCard from './ListingCard.jsx';
-import styles from './SimilarListings.module.css';
+import ListingCard from '../ListingCard.jsx';
+import styles from '../../styles/Listing/SimilarListings.module.css';
 
 // sourceUrl (optional): any endpoint that returns an array of listings
 // (e.g. /api/compare/similar?ids=a,b on the Comparisons page).

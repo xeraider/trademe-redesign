@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
-import styles from './PhotoViewer.module.css';
+import styles from '../../styles/Listing/PhotoViewer.module.css';
 
 function PhotoViewer({
     photos = [],

@@ -1,5 +1,5 @@
 
-import styles from './AuctionStatus.module.css';
+import styles from '../../styles/Listing/AuctionStatus.module.css';
 
 function AuctionStatus({
     viewerStatus,
