@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import styles from '../styles/Home.module.css';
 
 function AuctionCard({ auction, selected, onToggle }) {
+  const listingPath = `/listings/${encodeURIComponent(auction.id)}`;
+
   return (
     <article className={styles.auctionCard}>
-      <Link className={styles.auctionImageLink} to="/listings" aria-label={`View ${auction.title}`}>
+      <Link className={styles.auctionImageLink} to={listingPath} aria-label={`View ${auction.title}`}>
         <img className={styles.auctionImage} src={auction.image} alt={auction.title} />
       </Link>
       <h3>{auction.title}</h3>
@@ -21,7 +23,7 @@ function AuctionCard({ auction, selected, onToggle }) {
         >
           {selected ? 'Added' : 'Compare'}
         </button>
-        <Link className={styles.viewListing} to="/listings">View listing</Link>
+        <Link className={styles.viewListing} to={listingPath}>View listing</Link>
       </div>
     </article>
   );
