@@ -239,11 +239,33 @@
 @media (max-width: 768px) {
 
     .container {
-        padding: 20px 16px 40px;
+        width: 100%;
+        padding: 16px 16px 40px;
+    }
+
+    .breadcrumb {
+        flex-wrap: wrap;
+
+        gap: 8px;
+        margin-bottom: 16px;
+
+        font-size: 12px;
+    }
+
+    .heading {
+        margin-bottom: 20px;
     }
 
     .heading h1 {
+        margin-bottom: 8px;
+
         font-size: 26px;
+        line-height: 1.2;
+    }
+
+    .heading p {
+        font-size: 14px;
+        line-height: 1.5;
     }
 
     .toolbar {
@@ -251,23 +273,98 @@
         align-items: stretch;
 
         gap: 16px;
+        margin-bottom: 20px;
     }
 
+    .searchGroup,
     .sortGroup {
+        width: 100%;
+        min-width: 0;
+
+        gap: 6px;
+    }
+
+    .searchGroup label,
+    .sortGroup label {
+        font-size: 13px;
+    }
+
+    .searchInput,
+    .sortSelect {
+        width: 100%;
+        min-height: 44px;
+
+        font-size: 16px;
+    }
+
+    .resultsHeader {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .resultCount {
+        font-size: 14px;
+    }
+
+    .clearSearch {
+        margin-left: auto;
+    }
+
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 16px;
+    }
+
+    .cardWrapper {
+        display: flex;
+
+        width: 100%;
         min-width: 0;
     }
 
-    .grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+    .compareNotice {
+        margin-bottom: 16px;
+        padding: 12px;
 
-        gap: 12px;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .emptyState {
+        padding: 40px 16px;
+    }
+
+    .emptyState h2 {
+        font-size: 20px;
+    }
+
+    .emptyState p {
+        font-size: 14px;
+    }
+
+    .resetButton {
+        width: 100%;
     }
 }
 
-@media (max-width: 480px) {
+/* Small mobile devices */
+
+@media (max-width: 360px) {
+
+    .container {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .heading h1 {
+        font-size: 24px;
+    }
 
     .grid {
-        grid-template-columns: 1fr;
+        gap: 12px;
     }
 }
