@@ -7,7 +7,7 @@ import ComparisonHeader from '../components/Comparisons/ComparisonHeader.jsx';
 import EmptyCompare from '../components/Comparisons/EmptyCompare.jsx';
 import CompareGrid from '../components/Comparisons/CompareGrid.jsx';
 import AnnouncementBanner from '../components/Comparisons/AnnouncementBanner.jsx';
-import SimilarListings from '../components/SimilarListings.jsx';
+import SimilarListings from '../components/Listing/SimilarListings.jsx';
 import useComparisons from '../hooks/useComparisons.js';
 
 import styles from '../styles/Comparisons.module.css';

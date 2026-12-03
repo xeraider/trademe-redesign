@@ -4,16 +4,16 @@ import { useParams, useNavigate } from 'react-router-dom';
 
 import styles from './ListingPage.module.css';
 
-import SimilarListings from '../components/SimilarListings.jsx';
-import PhotoViewer from '../components/PhotoViewer.jsx';
-import BidModal from '../components/BidModal.jsx';
-import BidSuccessModal from '../components/BidSuccessModal.jsx';
-import BuyNowModal from '../components/BuyNowModal.jsx';
-import PurchaseResultModal from '../components/PurchaseResultModal.jsx';
-import MakeOfferModal from '../components/MakeOfferModal.jsx';
-import OfferSubmittedModal from '../components/OfferSubmittedModal.jsx';
-import AuctionCountdown from '../components/AuctionCountdown.jsx';
-import AuctionStatus from '../components/AuctionStatus.jsx';
+import SimilarListings from '../components/Listing/SimilarListings.jsx';
+import PhotoViewer from '../components/Listing/PhotoViewer.jsx';
+import BidModal from '../components/Listing/BidModal.jsx';
+import BidSuccessModal from '../components/Listing/BidSuccessModal.jsx';
+import BuyNowModal from '../components/Listing/BuyNowModal.jsx';
+import PurchaseResultModal from '../components/Listing/PurchaseResultModal.jsx';
+import MakeOfferModal from '../components/Listing/MakeOfferModal.jsx';
+import OfferSubmittedModal from '../components/Listing/OfferSubmittedModal.jsx';
+import AuctionCountdown from '../components/Listing/AuctionCountdown.jsx';
+import AuctionStatus from '../components/Listing/AuctionStatus.jsx';
 import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
 
 import useCompare from '../hooks/useCompare.js';

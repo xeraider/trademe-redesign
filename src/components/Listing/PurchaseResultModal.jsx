@@ -1,6 +1,6 @@
 
-import useBottomSheet from '../hooks/useBottomSheet.js';
-import styles from './BidModal.module.css';
+import useBottomSheet from '../../hooks/useBottomSheet.js';
+import styles from '../../styles/Listing/BidModal.module.css';
 
 const formatPrice = (price) =>
     `$${Number(price).toFixed(2)}`;
