@@ -126,6 +126,50 @@ test('Make an Offer integration test', async () => {
 
         assert.equal(count, 1);
 
+                // Test offer without Buy Now price
+
+        await Listing.updateOne(
+            { id: testId },
+            { $set: { buyNowPrice: null } }
+        );
+
+        const offerWithoutBuyNow = await makeOffer(
+            testId,
+            'test-buyer-3',
+            {
+                amount: 180,
+                message: 'Offer without Buy Now'
+            }
+        );
+
+        assert.equal(offerWithoutBuyNow.offer.amount, 180);
+        assert.equal(offerWithoutBuyNow.offer.status, 'pending');
+        assert.equal(offerWithoutBuyNow.viewerStatus, 'offer_pending');
+
+        const savedOfferWithoutBuyNow = await Offer.findOne({
+            listingId: testId,
+            userId: 'test-buyer-3'
+        });
+
+        assert.ok(savedOfferWithoutBuyNow);
+        assert.equal(savedOfferWithoutBuyNow.amount, 180);
+
+        const finalListing = await Listing.findOne({
+            id: testId
+        });
+
+        assert.equal(finalListing.buyNowPrice, null);
+        assert.equal(finalListing.status, 'open');
+        assert.equal(finalListing.currentBid, 45);
+        assert.equal(finalListing.bidCount, listing.bidCount);
+
+        assert.equal(
+            await Offer.countDocuments({ listingId: testId }),
+            2
+        );
+
+        console.log('Offer without Buy Now saved successfully');
+
         console.log('Invalid offer rejected');
         console.log('Unauthenticated user rejected');
 

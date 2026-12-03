@@ -1137,7 +1137,6 @@ function ListingDetails({ id }) {
                                     className={styles.outlineButton}
                                     disabled={
                                         auctionClosed ||
-                                        listing.buyNowPrice == null ||
                                         isCheckingAuth
                                     }
                                     onClick={openOfferModal}
