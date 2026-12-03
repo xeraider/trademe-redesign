@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import ListingCard from '../components/ListingCard.jsx';
 import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
@@ -9,15 +9,48 @@ import useCompare from '../hooks/useCompare.js';
 
 import styles from './GeneralListings.module.css';
 
+const toCategorySlug = (category) =>
+    category
+        .toLowerCase()
+        .replace(/&/g, 'and')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+const categoryLabels = {
+    'home-and-living': 'Home and living',
+    gaming: 'Gaming',
+    'antiques-and-collectables': 'Antiques & collectables',
+    books: 'Books',
+    crafts: 'Crafts'
+};
+
 function Listings() {
+
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const [listings, setListings] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    const [search, setSearch] = useState('');
     const [sortBy, setSortBy] = useState('newest');
+
+    const search = searchParams.get('q') ?? '';
+    const category = searchParams.get('category')?.trim().toLowerCase() ?? '';
+    const categoryFilter = categoryLabels[category] ? category : '';
+    const categoryLabel = categoryLabels[categoryFilter];
+
+    const updateSearch = (value) => {
+        const nextParams = new URLSearchParams(searchParams);
+        if (value.trim()) {
+            nextParams.set('q', value);
+        } else {
+            nextParams.delete('q');
+        }
+        setSearchParams(nextParams, { replace: true });
+    };
+
+    const clearFilters = () => setSearchParams({}, { replace: true });
 
     const { compareIds, toggleCompare } = useCompare();
 
@@ -98,7 +131,12 @@ function Listings() {
             .join(' ')
             .toLowerCase();
 
-        return searchableText.includes(searchTerm);
+        const matchesSearch = searchableText.includes(searchTerm);
+        const matchesCategory = !categoryFilter || listing.categoryPath?.some(
+            pathSegment => toCategorySlug(pathSegment) === categoryFilter
+        );
+
+        return matchesSearch && matchesCategory;
     });
 
     // Sort listings
@@ -195,7 +233,7 @@ function Listings() {
                         placeholder="Search for furniture and more"
                         value={search}
                         onChange={event =>
-                            setSearch(event.target.value)
+                            updateSearch(event.target.value)
                         }
                         className={styles.searchInput}
                     />
@@ -280,14 +318,20 @@ function Listings() {
                                 : 'listings'} found
                         </p>
 
-                        {search && (
+                        {categoryFilter && (
+                            <p className={styles.resultCount}>
+                                Category: {categoryLabel}
+                            </p>
+                        )}
+
+                        {(search || categoryFilter) && (
 
                             <button
                                 type="button"
                                 className={styles.clearSearch}
-                                onClick={() => setSearch('')}
+                                onClick={clearFilters}
                             >
-                                Clear search
+                                Clear filters
                             </button>
 
                         )}
@@ -323,7 +367,7 @@ function Listings() {
                             <button
                                 type="button"
                                 className={styles.resetButton}
-                                onClick={() => setSearch('')}
+                                onClick={clearFilters}
                             >
                                 Show all listings
                             </button>

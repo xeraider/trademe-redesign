@@ -42,6 +42,15 @@ app.use(session({
   },
 }));
 
+app.get('/', (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
+  const message = databaseConnected
+    ? 'Backend is working. MongoDB is connected.'
+    : 'Backend is running, but MongoDB is disconnected.';
+
+  return res.type('text/plain').send(message);
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
