@@ -1,8 +1,13 @@
 
+/* ==========================================
+   Listing Details Container
+   ========================================== */
+
 .container {
     max-width: 1280px;
     margin: 0 auto;
     padding: 24px;
+
     color: var(--color-ink);
     font-family: var(--font-body);
 }
@@ -11,23 +16,32 @@
     box-sizing: border-box;
 }
 
+/* Breadcrumb */
+
 .breadcrumb {
     display: flex;
     justify-content: space-between;
+
     gap: 16px;
+    margin-bottom: 24px;
+
     font-size: 12px;
     color: var(--color-text-muted);
-    margin-bottom: 24px;
 }
+
+/* Desktop Main Layout */
 
 .mainLayout {
     display: grid;
     grid-template-columns: 60fr 40fr;
+
     gap: 24px;
     align-items: start;
 }
 
-/* Gallery */
+/* ==========================================
+   Photo Gallery
+   ========================================== */
 
 .gallery {
     min-width: 0;
@@ -35,46 +49,92 @@
 
 .mainPhoto {
     position: relative;
+
     width: 100%;
     aspect-ratio: 1 / 1;
+
     overflow: hidden;
+
     border-radius: var(--radius-lg);
 }
 
 .mainPhoto img {
+    display: block;
+
     width: 100%;
     height: 100%;
+
     object-fit: cover;
-    display: block;
 }
+
+.mainPhotoButton {
+    display: block;
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0;
+    border: none;
+
+    background: transparent;
+
+    cursor: zoom-in;
+}
+
+.mainPhotoButton img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+/* Photo counter */
 
 .photoCounter {
     position: absolute;
+
     bottom: 16px;
     right: 16px;
+
+    padding: 8px 14px;
+
     background: var(--color-ink);
     color: var(--color-surface);
+
     border-radius: var(--radius-pill);
-    padding: 8px 14px;
+
     font-size: 12px;
 }
 
+/* Desktop photo thumbnails */
+
 .thumbnails {
     display: flex;
+
     gap: 8px;
     margin-top: 12px;
+
     overflow-x: auto;
 }
 
 .thumbnail,
 .activeThumbnail {
     width: calc((100% - 16px) / 3);
+
     flex-shrink: 0;
+
     aspect-ratio: 4 / 3;
+
     padding: 0;
+
     overflow: hidden;
+
     border: 2px solid transparent;
     border-radius: var(--radius-lg);
+
     cursor: pointer;
 }
 
@@ -83,19 +143,25 @@
 }
 
 .thumbnails img {
+    display: block;
+
     width: 100%;
     height: 100%;
-    display: block;
+
     object-fit: cover;
 }
 
-/* Listing panel */
+/* ==========================================
+   Listing Information Panel
+   ========================================== */
 
 .listingPanel {
     display: flex;
     flex-direction: column;
+
     gap: 12px;
     padding: 16px;
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
 }
@@ -115,8 +181,11 @@
     margin: 0;
 }
 
+/* Compare and Watchlist */
+
 .topActions {
     display: flex;
+
     gap: 16px;
 }
 
@@ -124,48 +193,63 @@
     flex: 1;
 }
 
+/* Listing cards */
+
 .card {
+    padding: 16px;
+
     background: var(--color-surface);
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    padding: 16px;
 }
 
 .bidHeading {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     gap: 8px;
 }
 
 .reserve {
-    font-size: 11px;
+    padding: 4px 8px;
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
-    padding: 4px 8px;
+
+    font-size: 11px;
 }
 
 .muted {
-    color: var(--color-text-muted);
-    font-size: 13px;
     margin: 4px 0 12px;
+
+    color: var(--color-text-muted);
+
+    font-size: 13px;
 }
 
 .smallText {
+    margin: 12px 0;
+
     font-size: 12px;
     text-align: center;
-    margin: 12px 0;
 }
 
-/* Buttons */
+/* ==========================================
+   Buttons
+   ========================================== */
 
 .primaryButton,
 .outlineButton,
 .compareButton {
     width: 100%;
     min-height: 44px;
+
     padding: 10px 16px;
+
     border-radius: var(--radius-pill);
+
     font-family: var(--font-body);
     font-weight: var(--weight-semibold);
 }
@@ -173,30 +257,54 @@
 .primaryButton {
     background: var(--color-primary);
     color: var(--color-surface);
+
     border: 1px solid var(--color-primary);
 }
 
 .outlineButton {
     background: var(--color-surface);
     color: var(--color-primary);
+
     border: 1px solid var(--color-primary);
 }
 
 .compareButton {
     background: var(--color-surface);
     color: var(--color-ink);
+
     border: 1px solid var(--color-border);
+}
+
+.watchlistSelected {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 10px 16px;
+
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-pill);
+
+    background: #eeeeff;
+    color: var(--color-primary);
+
+    font-family: var(--font-body);
+    font-weight: var(--weight-semibold);
+
+    cursor: pointer;
 }
 
 .container button:disabled {
     cursor: not-allowed;
 }
 
-/* Seller */
+/* ==========================================
+   Seller Information
+   ========================================== */
 
 .seller {
     display: flex;
     align-items: center;
+
     gap: 12px;
 }
 
@@ -204,24 +312,32 @@
     display: flex;
     align-items: center;
     justify-content: center;
+
     width: 44px;
     height: 44px;
+
     flex-shrink: 0;
+
     border-radius: 50%;
+
     background: var(--color-primary);
     color: var(--color-surface);
 }
 
 .verified {
-    font-size: 12px;
     margin: 12px 0;
+
+    font-size: 12px;
 }
 
-/* Key details */
+/* ==========================================
+   Key Details
+   ========================================== */
 
 .keyDetails {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+
     gap: 8px;
     margin-top: 32px;
 }
@@ -229,30 +345,39 @@
 .keyDetails > div {
     display: flex;
     flex-direction: column;
+
     gap: 4px;
+    padding: 12px;
+
     background: var(--color-surface);
+
     border: 1px solid var(--color-primary);
     border-radius: var(--radius-lg);
-    padding: 12px;
 }
 
 .keyDetails small {
     color: var(--color-text-muted);
 }
 
-/* Expandable sections */
+/* ==========================================
+   Expandable Details / Accordions
+   ========================================== */
 
 .details {
     margin-top: 24px;
+
     border: 1px solid var(--color-primary);
     border-radius: var(--radius-lg);
+
     overflow: hidden;
+
     background: var(--color-surface);
 }
 
 .details details {
-    border-bottom: 1px solid var(--color-border);
     padding: 20px;
+
+    border-bottom: 1px solid var(--color-border);
 }
 
 .details details:last-child {
@@ -261,40 +386,24 @@
 
 .details summary {
     cursor: pointer;
+
     font-weight: var(--weight-semibold);
 }
 
 .details p {
-    color: var(--color-text-muted);
     margin: 12px 0;
+
+    color: var(--color-text-muted);
 }
 
-.mainPhotoButton {
-    display: block;
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-
-    padding: 0;
-    border: none;
-
-    background: transparent;
-    cursor: zoom-in;
-}
-
-.mainPhotoButton img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* Pending offer state */
+/* ==========================================
+   Pending Offer State
+   ========================================== */
 
 .offerPending {
     display: flex;
     flex-direction: column;
+
     gap: 6px;
 
     padding: 12px;
@@ -313,29 +422,37 @@
     margin: 0;
 }
 
-/* Auction countdown */
+/* ==========================================
+   Auction Countdown
+   ========================================== */
 
 .countdown {
     margin: 12px 0;
+
     font-size: 14px;
+
     color: var(--color-text-muted);
 }
 
 .closingSoon {
     margin: 12px 0;
+
     font-size: 14px;
     font-weight: var(--weight-semibold);
+
     color: var(--color-error, #b91c1c);
 }
 
-
-/* Authentication error */
+/* ==========================================
+   Authentication Error
+   ========================================== */
 
 .authError {
     margin: 12px 0;
     padding: 12px;
 
     background: #fef0ef;
+
     border: 1px solid #e2a2a2;
     border-radius: var(--radius-lg);
 
@@ -343,4 +460,583 @@
 
     font-size: 14px;
     line-height: 1.5;
+}
+
+/* ==========================================
+   Desktop Visibility
+   ========================================== */
+
+.desktopBreadcrumb {
+    display: inline;
+}
+
+.desktopKeyDetails {
+    display: block;
+}
+
+.mobileBreadcrumb,
+.mobileKeyDetails,
+.mobileListedAt {
+    display: none;
+}
+
+/* ==========================================
+   MOBILE VERSION
+   Screens 768px and below
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    /* Page container */
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+
+        margin: 0 auto;
+        padding: 0 12px 24px;
+
+        background: #f7f7f7;
+    }
+
+    /* Mobile Breadcrumb */
+
+    .breadcrumb {
+        align-items: center;
+
+        gap: 8px;
+
+        margin: 0;
+        padding: 12px 0;
+
+        font-size: 11px;
+    }
+
+    .breadcrumb > span:last-child {
+        flex-shrink: 0;
+
+        white-space: nowrap;
+    }
+
+    .desktopBreadcrumb,
+    .desktopKeyDetails {
+        display: none;
+    }
+
+    .mobileBreadcrumb {
+        display: block;
+
+        min-width: 0;
+
+        color: var(--color-primary);
+
+        overflow-wrap: anywhere;
+    }
+
+    /* Single column mobile layout */
+
+    .mainLayout {
+        display: grid;
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 0;
+
+        align-items: stretch;
+    }
+
+    /* ======================================
+       Mobile Photo Gallery
+       ====================================== */
+
+    .gallery {
+        position: relative;
+
+        min-width: 0;
+
+        margin-left: -12px;
+        margin-right: -12px;
+    }
+
+    .mainPhoto {
+        width: 100%;
+
+        aspect-ratio: 7 / 6;
+
+        border-radius: 0;
+    }
+
+    .mainPhoto img {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+    }
+
+    /* Enable horizontal swipe while preserving
+       vertical scrolling and pinch zoom */
+
+    .mainPhotoButton {
+        width: 100%;
+        height: 100%;
+
+        touch-action: pan-y pinch-zoom;
+
+        user-select: none;
+    }
+
+    .mainPhotoButton img {
+        user-select: none;
+
+        -webkit-user-drag: none;
+    }
+
+    /* Mobile photo counter */
+
+    .photoCounter {
+        right: 8px;
+        bottom: 8px;
+
+        padding: 6px 9px;
+
+        font-size: 10px;
+
+        white-space: nowrap;
+    }
+
+    /* Compact mobile photo indicators */
+
+    .thumbnails {
+        position: absolute;
+
+        bottom: 0;
+        left: 8px;
+
+        z-index: 2;
+
+        display: flex;
+        align-items: center;
+
+        gap: 0;
+
+        max-width: 50%;
+
+        margin: 0;
+
+        overflow-x: auto;
+
+        scrollbar-width: none;
+    }
+
+    .thumbnails::-webkit-scrollbar {
+        display: none;
+    }
+
+    .thumbnail,
+    .activeThumbnail {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 28px;
+        height: 44px;
+
+        flex-shrink: 0;
+
+        padding: 0;
+
+        aspect-ratio: auto;
+
+        background: transparent;
+
+        border: none;
+        border-radius: 50%;
+    }
+
+    .thumbnails img {
+        display: none;
+    }
+
+    .thumbnail::after,
+    .activeThumbnail::after {
+        content: '';
+
+        width: 7px;
+        height: 7px;
+
+        border: 1px solid #ffffff;
+        border-radius: 50%;
+
+        background: #ffffff;
+
+        box-shadow: 0 1px 4px #00000040;
+    }
+
+    .activeThumbnail::after {
+        background: var(--color-primary);
+    }
+
+    .thumbnail:focus-visible,
+    .activeThumbnail:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -3px;
+    }
+
+    /* ======================================
+       Mobile Listing Information
+       ====================================== */
+
+    .listingPanel {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        min-width: 0;
+
+        gap: 10px;
+        padding: 12px 0 0;
+
+        border: none;
+        border-radius: 0;
+    }
+
+    .listingPanel h1 {
+        margin: 0;
+
+        font-size: 24px;
+        line-height: 1.25;
+    }
+
+    .listingPanel h2 {
+        margin: 10px 0;
+
+        font-size: 28px;
+        line-height: 1.2;
+    }
+
+    .listingPanel h3 {
+        font-size: 18px;
+    }
+
+    /* Compare and Watchlist */
+
+    .topActions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+    }
+
+    .topActions button {
+        width: auto;
+        min-width: 0;
+
+        flex: 0 1 auto;
+
+        padding: 8px 16px;
+
+        font-size: 13px;
+    }
+
+    /* Original yellow Compare button */
+
+    .topActions .compareButton {
+        background: #ffdf76;
+        color: #282828;
+
+        border-color: transparent;
+    }
+
+    .topActions .compareButton[aria-pressed="true"] {
+        background: var(--color-primary);
+        color: #ffffff;
+    }
+
+    .topActions .watchlistSelected {
+        background: #eeeeff;
+        color: var(--color-primary);
+    }
+
+    /* Listed date */
+
+    .mobileListedAt {
+        display: inline;
+    }
+
+    .muted {
+        margin: 2px 0 8px;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* ======================================
+       Mobile Key Details
+       ====================================== */
+
+    .mobileKeyDetails {
+        display: block;
+    }
+
+    .keyDetails {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 8px;
+
+        margin: 0 0 4px;
+    }
+
+    .keyDetails > div {
+        min-width: 0;
+
+        gap: 4px;
+        padding: 10px 12px;
+
+        background: var(--color-surface);
+
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+    }
+
+    .keyDetails small {
+        font-size: 11px;
+    }
+
+    .keyDetails strong {
+        font-size: 13px;
+
+        overflow-wrap: anywhere;
+    }
+
+    /* ======================================
+       Mobile Auction and Buy Now Cards
+       ====================================== */
+
+    .card {
+        width: 100%;
+        min-width: 0;
+
+        padding: 16px;
+
+        background: var(--color-surface);
+
+        border-radius: 16px;
+    }
+
+    .bidHeading {
+        gap: 8px;
+    }
+
+    .reserve {
+        flex-shrink: 0;
+
+        padding: 4px 8px;
+
+        background: #f1f1f1;
+
+        border: none;
+
+        font-size: 10px;
+    }
+
+    .smallText {
+        margin: 12px 0 8px;
+
+        font-size: 12px;
+        line-height: 1.5;
+
+        text-align: left;
+    }
+
+    .countdown,
+    .closingSoon {
+        margin: 6px 0 12px;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* Mobile action buttons */
+
+    .primaryButton,
+    .outlineButton,
+    .compareButton,
+    .watchlistSelected {
+        min-height: 44px;
+
+        font-size: 14px;
+    }
+
+    /* Disabled buttons */
+
+    .primaryButton:disabled,
+    .outlineButton:disabled,
+    .compareButton:disabled,
+    .watchlistSelected:disabled,
+    .topActions .compareButton:disabled,
+    .topActions .watchlistSelected:disabled {
+        background: #e5e5e5;
+        color: #777777;
+
+        border-color: #e5e5e5;
+
+        cursor: not-allowed;
+    }
+
+    /* ======================================
+       Mobile Offer Pending
+       ====================================== */
+
+    .offerPending {
+        gap: 4px;
+
+        padding: 12px;
+
+        background: #f1e7fc;
+        color: #673ab7;
+
+        border: 1px solid #dcc9f5;
+        border-radius: 8px;
+
+        font-size: 12px;
+    }
+
+    /* ======================================
+       Mobile Seller Information
+       ====================================== */
+
+    .seller {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+    }
+
+    .seller > div:last-child {
+        min-width: 0;
+
+        overflow-wrap: anywhere;
+    }
+
+    .seller strong {
+        font-size: 14px;
+    }
+
+    .avatar {
+        width: 44px;
+        height: 44px;
+
+        font-size: 13px;
+    }
+
+    .verified {
+        margin: 12px 0;
+
+        color: #16803c;
+
+        font-size: 12px;
+    }
+
+    /* ======================================
+       Mobile Accordions
+       ====================================== */
+
+    .details {
+        margin-top: 16px;
+
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+
+        background: var(--color-surface);
+    }
+
+    .details details {
+        padding: 0;
+    }
+
+    .details summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 12px;
+
+        min-height: 48px;
+
+        padding: 12px 14px;
+
+        font-size: 14px;
+
+        list-style: none;
+    }
+
+    .details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .details summary::marker {
+        content: '';
+    }
+
+    .details summary::after {
+        content: '+';
+
+        flex-shrink: 0;
+
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .details details[open] > summary::after {
+        content: '−';
+    }
+
+    .details p {
+        margin: 0;
+
+        padding: 0 14px 12px;
+
+        font-size: 13px;
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ==========================================
+   Smaller Mobile Devices
+   Screens 360px and below
+   ========================================== */
+
+@media (max-width: 360px) {
+
+    .listingPanel h1 {
+        font-size: 21px;
+    }
+
+    .listingPanel h2 {
+        font-size: 25px;
+    }
+
+    .topActions {
+        gap: 6px;
+    }
+
+    .topActions button {
+        padding: 8px 12px;
+
+        font-size: 12px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .keyDetails > div {
+        padding: 8px;
+    }
 }
