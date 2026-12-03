@@ -27,24 +27,35 @@ export const categories = [
   { slug: 'outdoor-living', label: 'Outdoor living' },
 ];
 
-// "Furniture to get you started" (Figma screen 01). Shape is a suggestion
-// for Sanzhar's listing card; agree on it before wiring the real card.
+// "Furniture to get you started" (Figma screen 01): offline fallback when the
+// backend isn't running. Same shape as the Listing model / API, so Sanzhar's
+// shared ListingCard renders it as-is. Ids match the seed data (server/data/listingsSeed.js).
+const DAY = 24 * 60 * 60 * 1000;
+
 export const featuredListings = [
   {
-    id: 'wooden-table-set',
+    id: 'table',
     title: 'Wooden table set',
-    price: 'Current bid $150',
-    location: 'Auckland · Pickup only',
-    closing: 'Closes in 1 day',
-    image: woodenTableSet,
+    photos: [woodenTableSet],
+    currentBid: 150,
+    condition: 'Used - good',
+    location: { city: 'Auckland', suburb: '' },
+    pickupAllowed: true,
+    shippingCost: null,
+    closesAt: new Date(Date.now() + DAY).toISOString(),
+    status: 'open',
   },
   {
-    id: 'grey-2-seater-sofa',
+    id: 'sofa',
     title: 'Grey 2-seater sofa',
-    price: 'Current bid $60',
-    location: 'Wellington · Pickup only',
-    closing: 'Closes in 2 days',
-    image: greySofa,
+    photos: [greySofa],
+    currentBid: 60,
+    condition: 'Used - good',
+    location: { city: 'Wellington', suburb: '' },
+    pickupAllowed: true,
+    shippingCost: null,
+    closesAt: new Date(Date.now() + 2 * DAY).toISOString(),
+    status: 'open',
   },
 ];
 

@@ -9,6 +9,7 @@ import Comparisons from './pages/Comparisons.jsx';
 import ListingPage from './pages/ListingPage.jsx';
 import Login from './pages/Login.jsx';
 import CreateAccount from './pages/CreateAccount.jsx';
+import Watchlist from './pages/Watchlist.jsx';
 
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
@@ -61,6 +62,12 @@ const App = () => {
                         path="/signup"
                         element={<CreateAccount />}
                     />
+                    <Route
+                        path="/watchlist"
+                        element={<Watchlist />}
+                    />
+
+            </Routes>
 
                 </Routes>
 

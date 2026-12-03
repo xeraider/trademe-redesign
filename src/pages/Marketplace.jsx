@@ -50,6 +50,11 @@ const Marketplace = () => {
 
   const handleSearch = (event) => {
     event.preventDefault();
+    // Home & living with no search text opens Dan's category page (approved by Tim)
+    if (category === 'home-and-living' && !query.trim()) {
+      navigate('/home-and-living');
+      return;
+    }
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
     if (category) params.set('category', category);
