@@ -9,11 +9,16 @@
     padding: 12px;
     margin: 12px 0;
 
+    box-sizing: border-box;
+
     border: 1px solid;
     border-radius: var(--radius-lg);
 
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
+
+/* Leading and won */
 
 .success {
     background: #eaf7ee;
@@ -21,11 +26,15 @@
     color: #237a39;
 }
 
+/* Outbid */
+
 .warning {
     background: #fef0ef;
     border-color: #e2a2a2;
     color: var(--color-error, #b91c1c);
 }
+
+/* Closed and sold */
 
 .closed {
     background: var(--color-surface);
@@ -33,11 +42,15 @@
     color: var(--color-ink);
 }
 
+/* Status headings */
+
 .success strong,
 .warning strong,
 .closed strong {
     font-weight: var(--weight-semibold);
 }
+
+/* Status descriptions */
 
 .success p,
 .warning p,
@@ -46,8 +59,45 @@
     line-height: 1.5;
 }
 
+/* Authentication hint */
+
 .hint {
     margin: 12px 0;
     font-size: 13px;
     color: var(--color-text-muted);
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .success,
+    .warning,
+    .closed {
+        width: 100%;
+        min-width: 0;
+
+        gap: 4px;
+        padding: 12px 14px;
+        margin: 10px 0;
+
+        border-radius: 12px;
+
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .success strong,
+    .warning strong,
+    .closed strong {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .hint {
+        margin: 10px 0;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
 }
