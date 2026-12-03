@@ -8,6 +8,7 @@ import Listings from './pages/Listings.jsx';
 import Comparisons from './pages/Comparisons.jsx';
 import ListingPage from './pages/ListingPage.jsx';
 import Login from './pages/Login.jsx';
+import Watchlist from './pages/Watchlist.jsx';
 
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
@@ -52,6 +53,11 @@ const App = () => {
                 <Route
                     path="/login"
                     element={<Login />}
+                />
+
+                <Route
+                    path="/watchlist"
+                    element={<Watchlist />}
                 />
 
             </Routes>

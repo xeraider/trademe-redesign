@@ -16,7 +16,8 @@ import { getViewerState } from '../services/viewerStatusService.js';
 import {
     isOnWatchlist,
     addToWatchlist,
-    removeFromWatchlist
+    removeFromWatchlist,
+    getUserWatchlist
 } from '../services/watchlistService.js';
 
 import requireAuth from '../middleware/requireAuth.js';
@@ -110,6 +111,48 @@ router.get('/popular', async (req, res, next) => {
         res.json({ auctions });
 
     } catch (err) {
+        next(err);
+    }
+});
+
+
+// ==========================================
+// Get authenticated user's Watchlist
+// ==========================================
+
+router.get('/watchlist', requireAuth, async (req, res, next) => {
+
+    try {
+
+        if (!req.user?.id) {
+
+            return res.status(401).json({
+                message: 'Please log in to view your watchlist'
+            });
+        }
+
+        const listings = await getUserWatchlist(
+            req.user.id
+        );
+
+        res.set(
+            'Cache-Control',
+            'private, no-store'
+        );
+
+        res.status(200).json({
+            listings
+        });
+
+    } catch (err) {
+
+        if (err.statusCode) {
+
+            return res.status(err.statusCode).json({
+                message: err.message
+            });
+        }
+
         next(err);
     }
 });
