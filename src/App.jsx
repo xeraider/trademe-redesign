@@ -1,5 +1,11 @@
 
-import { Routes, Route } from 'react-router-dom';
+import { useSyncExternalStore } from 'react';
+
+import {
+    Routes,
+    Route,
+    useLocation
+} from 'react-router-dom';
 
 import Home from './pages/Home.jsx';
 import HomeAndLiving from './pages/HomeAndLiving.jsx';
@@ -16,7 +22,41 @@ import Footer from './components/Footer.jsx';
 import CompareProvider from './components/CompareProvider.jsx';
 import AuthProvider from './components/AuthProvider.jsx';
 
+const mobileQuery = '(max-width: 768px)';
+
+const subscribeToViewport = (callback) => {
+
+    const mediaQuery = window.matchMedia(mobileQuery);
+
+    mediaQuery.addEventListener('change', callback);
+
+    return () => {
+        mediaQuery.removeEventListener('change', callback);
+    };
+};
+
+const getMobileSnapshot = () =>
+    window.matchMedia(mobileQuery).matches;
+
+const getServerSnapshot = () => false;
+
 const App = () => {
+
+    const location = useLocation();
+
+    const isMobile = useSyncExternalStore(
+        subscribeToViewport,
+        getMobileSnapshot,
+        getServerSnapshot
+    );
+
+    const requestedReturnTo = location.state?.returnTo;
+
+    const showLoginSheet =
+        isMobile &&
+        location.pathname === '/login' &&
+        typeof requestedReturnTo === 'string' &&
+        /^\/listings\/[^/?#\\]+$/.test(requestedReturnTo);
 
     return (
         <AuthProvider>
@@ -24,7 +64,13 @@ const App = () => {
 
                 <Navbar />
 
-                <Routes>
+                <Routes
+                    location={
+                        showLoginSheet
+                            ? requestedReturnTo
+                            : location
+                    }
+                >
 
                     <Route path="/" element={<Home />} />
 
@@ -72,10 +118,13 @@ const App = () => {
 
                 <Footer />
 
+                {showLoginSheet && (
+                    <Login asSheet={true} />
+                )}
+
             </CompareProvider>
         </AuthProvider>
     );
 };
 
 export default App;
-
