@@ -136,6 +136,7 @@
 .secondaryButton {
   background: var(--color-surface);
   color: var(--color-primary);
+  text-decoration: none;
 }
 
 .primaryButton:hover {
