@@ -75,6 +75,11 @@
   background: var(--color-primary-pressed);
 }
 
+.logoutError {
+  color: #b42318;
+  font-size: var(--text-12);
+}
+
 .categoryNav {
   display: flex;
   height: 45px;
