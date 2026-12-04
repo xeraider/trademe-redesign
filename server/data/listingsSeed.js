@@ -207,7 +207,7 @@ const listings = [
         description: `${item.title} in good condition.`,
         photos: [],
         bidCount: 3,
-        acceptsOffers: item.buyNowPrice != null,
+        acceptsOffers: true,
 
         condition: 'Used - good',
         colour: 'Not specified',

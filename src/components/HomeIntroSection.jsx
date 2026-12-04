@@ -61,7 +61,7 @@ const HomeIntroSection = () => {
                         <img src="/assets/home-search-button.svg" alt="" />
                     </button>
                 </form>
-                <p className={styles.helperText}>Browse by category:</p>
+                {/* <p className={styles.helperText}>Browse by category:</p> */}
                 <div className={styles.categoryGrid}>
                     {categories.map((category) => (
                         <CategoryTile
@@ -73,6 +73,12 @@ const HomeIntroSection = () => {
                                     navigate("/marketplace");
                                     return;
                                 }
+
+                                if (category.name === "Browse all") {
+                                    navigate("/listings");
+                                    return;
+                                }
+
                                 setSelectedCategory(category.name);
                             }}
                         />

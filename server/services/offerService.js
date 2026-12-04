@@ -44,18 +44,6 @@ export function validateOffer(listing, data) {
         );
     }
 
-    // Check Buy Now availability
-
-    if (
-        listing.buyNowPrice == null ||
-        listing.buyNowPrice <= 0
-    ) {
-        throw createOfferError(
-            'Make an offer is unavailable for this listing',
-            400
-        );
-    }
-
     const {
         amount,
         message = ''
@@ -88,9 +76,12 @@ export function validateOffer(listing, data) {
         );
     }
 
-    // Offer must be below Buy Now price
+    // Apply Buy Now limit only when a price exists
 
-    if (amount >= listing.buyNowPrice) {
+    if (
+        listing.buyNowPrice != null &&
+        amount >= listing.buyNowPrice
+    ) {
         throw createOfferError(
             'Your offer must be less than the Buy Now price',
             400
@@ -162,7 +153,7 @@ export async function makeOffer(
                 status: 'open',
                 acceptsOffers: true,
                 closesAt: { $gt: new Date() },
-                buyNowPrice: listing.buyNowPrice
+                buyNowPrice: listing.buyNowPrice ?? null
             },
             {
                 $inc: {
