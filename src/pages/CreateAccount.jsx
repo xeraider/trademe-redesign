@@ -20,7 +20,8 @@ const CreateAccount = () => {
   const requestedReturnTo = location.state?.returnTo;
   const returnTo =
     typeof requestedReturnTo === 'string' &&
-    requestedReturnTo.startsWith('/listings/') &&
+    (requestedReturnTo.startsWith('/listings/') ||
+      /^\/comparisons(\?ids=[^#\\]*)?$/.test(requestedReturnTo)) &&
     !requestedReturnTo.includes('\\')
       ? requestedReturnTo
       : '/';

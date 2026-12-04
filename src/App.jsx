@@ -56,7 +56,10 @@ const App = () => {
         isMobile &&
         location.pathname === '/login' &&
         typeof requestedReturnTo === 'string' &&
-        /^\/listings\/[^/?#\\]+$/.test(requestedReturnTo);
+        (
+            /^\/listings\/[^/?#\\]+$/.test(requestedReturnTo) ||
+            /^\/comparisons(\?ids=[^#\\]*)?$/.test(requestedReturnTo)
+        );
 
     return (
         <AuthProvider>

@@ -124,12 +124,20 @@
 }
 
 .primaryButton {
+  border: 0;
   background: var(--color-primary);
   color: #fff;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-.primaryButton:hover {
+.primaryButton:hover:not(:disabled) {
   background: var(--color-primary-pressed);
+}
+
+.primaryButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .secondaryButton {

@@ -1,7 +1,7 @@
 // State and data for the Comparisons page.
 // The selected listing ids come from the URL (?ids=a,b,c), set by the
 // Home page's ComparePanel, so a comparison survives a refresh and can be shared.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { fetchComparison } from '../services/Comparisons/compareApi.js';
@@ -47,6 +47,17 @@ const useComparisons = () => {
 
   const clearComparison = () => setSearchParams({});
 
+  // Merge fresh listing data (e.g. after a bid) into the compared listing.
+  const updateListing = useCallback((updated) => {
+    if (!updated?.id) return;
+    setResult((current) => ({
+      ...current,
+      listings: current.listings.map((listing) =>
+        listing.id === updated.id ? { ...listing, ...updated } : listing,
+      ),
+    }));
+  }, []);
+
   // Similar listings "Compare" button: add a listing to the current comparison.
   const canAddMore = ids.length > 0 && ids.length < MAX_COMPARE_ITEMS;
   const addToComparison = (listing) => {
@@ -66,6 +77,7 @@ const useComparisons = () => {
     error,
     isEmpty: ids.length === 0 || (!loading && !error && listings.length === 0),
     clearComparison,
+    updateListing,
     showBanner,
     announcement,
     dismissBanner,

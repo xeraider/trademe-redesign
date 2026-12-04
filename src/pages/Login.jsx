@@ -94,6 +94,7 @@ const Login = ({ asSheet = false }) => {
         typeof requestedReturnTo === "string" &&
         (
             /^\/listings\/[^/?#\\]+$/.test(requestedReturnTo) ||
+            /^\/comparisons(\?ids=[^#\\]*)?$/.test(requestedReturnTo) ||
             requestedReturnTo === "/watchlist"
         )
             ? requestedReturnTo
@@ -347,7 +348,9 @@ const Login = ({ asSheet = false }) => {
                         ? "Back to home"
                         : returnTo === "/watchlist"
                             ? "Back to watchlist"
-                            : "Back to listing"}
+                            : returnTo.startsWith("/comparisons")
+                                ? "Back to comparisons"
+                                : "Back to listing"}
 
                 </Link>
 
