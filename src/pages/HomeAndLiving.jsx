@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import Breadcrumb from '../components/Breadcrumb.jsx'; // Tim's shared breadcrumb
 import SearchBar from '../components/HomeAndLiving/SearchBar.jsx';
 import SearchOverlay from '../components/HomeAndLiving/SearchOverlay.jsx';
 import CategoryOverlay from '../components/HomeAndLiving/CategoryOverlay.jsx';
@@ -56,6 +57,8 @@ const HomeAndLiving = () => {
 
   return (
     <main className={styles.page}>
+      <Breadcrumb />
+
       <div className={styles.content}>
         <Link to="/" className={styles.back}>
           ‹&nbsp;&nbsp;Back to home
