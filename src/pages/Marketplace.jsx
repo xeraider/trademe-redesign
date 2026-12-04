@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import Breadcrumb from '../components/Breadcrumb.jsx';
-import ComparePanel from '../components/ComparePanel.jsx';
-import CompareTray from '../components/CompareTray.jsx';
 import PopularAuctionsSection from '../components/PopularAuctionsSection.jsx';
 import useCompare from '../hooks/useCompare.js';
 import usePopularAuctions from '../hooks/usePopularAuctions.js';
@@ -25,7 +23,7 @@ const Marketplace = () => {
   const categoryTriggerRef = useRef(null);
   const navigate = useNavigate();
   const { auctions, loading, error } = usePopularAuctions();
-  const { compareIds, toggleCompare, clearCompare } = useCompare();
+  const { compareIds, toggleCompare } = useCompare();
 
   useEffect(() => {
     if (!categoryOpen) return undefined;
@@ -185,14 +183,6 @@ const Marketplace = () => {
         title="Deals"
         className={styles.deals}
       />
-
-      <ComparePanel
-        auctions={auctions}
-        compareIds={compareIds}
-        onClear={clearCompare}
-        className={styles.comparePanel}
-      />
-      <CompareTray auctions={auctions} compareIds={compareIds} onClear={clearCompare} />
     </main>
   );
 };

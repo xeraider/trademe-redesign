@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import styles from '../styles/Listing/ListingCard.module.css';
+import styles from './ListingCard.module.css';
 
 const formatPrice = (price) =>
     price == null

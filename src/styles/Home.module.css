@@ -371,45 +371,6 @@
     white-space: nowrap;
 }
 
-.compareSlotFilled {
-    padding: 0;
-    border-style: solid;
-    border-color: var(--color-border);
-}
-
-.compareSlotImage {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.compareClear {
-    display: inline-flex;
-    min-height: 48px;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    padding: 0 20px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    color: var(--color-ink);
-    background: transparent;
-    font-family: inherit;
-    font-size: var(--text-16);
-    font-weight: var(--weight-semibold);
-    cursor: pointer;
-}
-
-.compareClear:hover:not(:disabled) {
-    text-decoration: underline;
-}
-
-.compareClear:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 .compareButton {
     display: inline-flex;
     width: 127px;
@@ -468,53 +429,26 @@
         padding-right: 16px;
     }
 
-    /* Mobile "Compare options" card (Figma 13:6496).
-       Thumbnails and Clear live in the floating CompareTray. */
     .comparePanel {
-        width: auto;
-        min-height: 0;
-        gap: 10px;
+        min-height: 80px;
         margin: -144px 16px 0;
         padding: 16px 12px;
-        border: 1px solid #6f6e6e;
-        border-radius: 20px;
-        box-shadow: none;
     }
 
     .compareIcon {
-        width: 28px;
-        height: 28px;
-        flex-basis: 28px;
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
     }
 
-    .compareCopy {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .compareCopy h2 {
-        font-size: var(--text-14);
-        font-weight: 500;
-    }
-
-    .compareCopy p {
-        font-size: var(--text-12);
-    }
-
-    .compareSlots,
-    .compareClear {
+    .compareSlots {
         display: none;
     }
 
     .compareButton {
-        width: auto;
-        min-height: 0;
-        flex: 0 0 auto;
-        padding: 10px 16px;
-        border-radius: 20px;
-        font-size: var(--text-14);
-        font-weight: 500;
+        width: 100px;
+        min-height: 40px;
+        flex-basis: 100px;
     }
 }
 
@@ -631,5 +565,19 @@
         order: 2;
         width: calc(100% - 32px);
         margin: 16px auto 36px;
+    }
+
+    .compareCopy h2 {
+        font-size: var(--text-14);
+    }
+
+    .compareCopy p {
+        font-size: var(--text-12);
+    }
+
+    .compareButton {
+        width: 90px;
+        flex-basis: 90px;
+        font-size: var(--text-14);
     }
 }
