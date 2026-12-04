@@ -262,8 +262,14 @@
 /* Compare button */
 
 .compareButton {
+<<<<<<< Updated upstream
     background: var(--color-primary);
     color: #ffffff;
+=======
+    background: var(--color-compare);
+    color: var(--color-surface);
+    border-color: var(--color-compare);
+>>>>>>> Stashed changes
 }
 
 .compareButton:hover:not(:disabled) {
@@ -561,8 +567,13 @@
     /* Original yellow Compare button */
 
     .compareButton {
+<<<<<<< Updated upstream
         background: #ffdf76;
         color: #282828;
+=======
+        background: var(--color-compare);
+        color: var(--color-surface);
+>>>>>>> Stashed changes
 
         border: 1px solid #ffdf76;
     }
@@ -576,8 +587,13 @@
     }
 
     .compareButton:disabled {
+<<<<<<< Updated upstream
         background: #ffdf76;
         color: #282828;
+=======
+        background: var(--color-compare);
+        color: var(--color-surface);
+>>>>>>> Stashed changes
 
         opacity: 0.45;
 

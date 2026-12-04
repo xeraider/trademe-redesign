@@ -271,6 +271,18 @@
   text-align: center;
 }
 
+/* Shared ComparePanel: sit below Deals instead of overlapping it
+   (Home pulls it up with a negative margin). */
+.page .comparePanel {
+  margin: 0 auto 48px;
+}
+
+@media (max-width: 900px) {
+  .page .comparePanel {
+    margin: 0 16px 32px;
+  }
+}
+
 @media (max-width: 700px) {
   .content {
     align-items: stretch;
