@@ -73,6 +73,12 @@ const HomeIntroSection = () => {
                                     navigate("/marketplace");
                                     return;
                                 }
+
+                                if (category.name === "Browse all") {
+                                    navigate("/listings");
+                                    return;
+                                }
+
                                 setSelectedCategory(category.name);
                             }}
                         />
