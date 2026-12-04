@@ -1,28 +1,27 @@
+import { useEffect, useRef, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 
-import { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import styles from "./ListingPage.module.css";
+import Breadcrumb from "../components/Breadcrumb.jsx";
 
-import styles from './ListingPage.module.css';
-import Breadcrumb from '../components/Breadcrumb.jsx';
+import SimilarListings from "../components/Listing/SimilarListings.jsx";
+import PhotoViewer from "../components/Listing/PhotoViewer.jsx";
+import BidModal from "../components/Listing/BidModal.jsx";
+import BidSuccessModal from "../components/Listing/BidSuccessModal.jsx";
+import BuyNowModal from "../components/Listing/BuyNowModal.jsx";
+import PurchaseResultModal from "../components/Listing/PurchaseResultModal.jsx";
+import MakeOfferModal from "../components/Listing/MakeOfferModal.jsx";
+import OfferSubmittedModal from "../components/Listing/OfferSubmittedModal.jsx";
+import AuctionCountdown from "../components/Listing/AuctionCountdown.jsx";
+import AuctionStatus from "../components/Listing/AuctionStatus.jsx";
+import ListingCompareTray from "../components/Listing/ListingCompareTray.jsx";
 
-import SimilarListings from '../components/Listing/SimilarListings.jsx';
-import PhotoViewer from '../components/Listing/PhotoViewer.jsx';
-import BidModal from '../components/Listing/BidModal.jsx';
-import BidSuccessModal from '../components/Listing/BidSuccessModal.jsx';
-import BuyNowModal from '../components/Listing/BuyNowModal.jsx';
-import PurchaseResultModal from '../components/Listing/PurchaseResultModal.jsx';
-import MakeOfferModal from '../components/Listing/MakeOfferModal.jsx';
-import OfferSubmittedModal from '../components/Listing/OfferSubmittedModal.jsx';
-import AuctionCountdown from '../components/Listing/AuctionCountdown.jsx';
-import AuctionStatus from '../components/Listing/AuctionStatus.jsx';
-import ListingCompareTray from '../components/Listing/ListingCompareTray.jsx';
-
-import useCompare from '../hooks/useCompare.js';
-import useAuth from '../hooks/useAuth.js';
-import { comparisonsPath } from '../services/Comparisons/compareApi.js';
+import useCompare from "../hooks/useCompare.js";
+import useAuth from "../hooks/useAuth.js";
+import { comparisonsPath } from "../services/Comparisons/compareApi.js";
 
 const formatPrice = (price) =>
-    price == null ? 'Unavailable' : `$${price.toFixed(2)}`;
+    price == null ? "Unavailable" : `$${price.toFixed(2)}`;
 
 function ListingPage() {
     const { id } = useParams();
@@ -31,7 +30,6 @@ function ListingPage() {
 }
 
 function ListingDetails({ id }) {
-
     const navigate = useNavigate();
 
     // Shared Compare Context
@@ -61,12 +59,12 @@ function ListingDetails({ id }) {
     // Loading and error states
 
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error, setError] = useState("");
 
     // Authentication states
 
     const [isCheckingAuth, setIsCheckingAuth] = useState(false);
-    const [authError, setAuthError] = useState('');
+    const [authError, setAuthError] = useState("");
 
     const authCheckRef = useRef(null);
 
@@ -77,8 +75,7 @@ function ListingDetails({ id }) {
 
     // Watchlist state
 
-    const [isUpdatingWatchlist, setIsUpdatingWatchlist] =
-        useState(false);
+    const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
 
     // Auction countdown
 
@@ -88,7 +85,7 @@ function ListingDetails({ id }) {
 
     const requestState = useRef({
         submitting: false,
-        version: 0
+        version: 0,
     });
 
     // Cancel authentication checks when leaving the page
@@ -112,14 +109,12 @@ function ListingDetails({ id }) {
     // ==========================================
 
     useEffect(() => {
-
         const controller = new AbortController();
 
         const fetchListing = async () => {
-
             try {
                 setLoading(true);
-                setError('');
+                setError("");
                 setSelectedPhoto(0);
 
                 setIsPhotoViewerOpen(false);
@@ -136,38 +131,31 @@ function ListingDetails({ id }) {
                     `/api/listings/${encodeURIComponent(id)}`,
                     {
                         signal: controller.signal,
-                        cache: 'no-store',
-                        credentials: 'same-origin'
-                    }
+                        cache: "no-store",
+                        credentials: "same-origin",
+                    },
                 );
 
                 if (!response.ok) {
                     throw new Error(
                         response.status === 404
-                            ? 'Listing not found'
-                            : 'Failed to load listing'
+                            ? "Listing not found"
+                            : "Failed to load listing",
                     );
                 }
 
                 const data = await response.json();
 
                 if (!controller.signal.aborted) {
-
                     setListing(data);
 
-                    setPendingOffer(
-                        data.pendingOffer ?? null
-                    );
+                    setPendingOffer(data.pendingOffer ?? null);
                 }
-
             } catch (err) {
-
                 if (!controller.signal.aborted) {
                     setError(err.message);
                 }
-
             } finally {
-
                 if (!controller.signal.aborted) {
                     setLoading(false);
                 }
@@ -177,7 +165,6 @@ function ListingDetails({ id }) {
         fetchListing();
 
         return () => controller.abort();
-
     }, [id]);
 
     // ==========================================
@@ -185,7 +172,6 @@ function ListingDetails({ id }) {
     // ==========================================
 
     useEffect(() => {
-
         if (loading || error) return;
 
         const controller = new AbortController();
@@ -193,28 +179,22 @@ function ListingDetails({ id }) {
         let isRefreshing = false;
 
         const refreshListing = async () => {
-
-            if (
-                isRefreshing ||
-                requestState.current.submitting
-            ) {
+            if (isRefreshing || requestState.current.submitting) {
                 return;
             }
 
             isRefreshing = true;
 
-            const requestVersion =
-                requestState.current.version;
+            const requestVersion = requestState.current.version;
 
             try {
-
                 const response = await fetch(
                     `/api/listings/${encodeURIComponent(id)}`,
                     {
                         signal: controller.signal,
-                        cache: 'no-store',
-                        credentials: 'same-origin'
-                    }
+                        cache: "no-store",
+                        credentials: "same-origin",
+                    },
                 );
 
                 if (!response.ok) return;
@@ -226,27 +206,16 @@ function ListingDetails({ id }) {
                     !requestState.current.submitting &&
                     requestVersion === requestState.current.version
                 ) {
-
-                    setListing(current =>
-                        current?.id === id
-                            ? data
-                            : current
+                    setListing((current) =>
+                        current?.id === id ? data : current,
                     );
 
-                    setPendingOffer(
-                        data.pendingOffer ?? null
-                    );
+                    setPendingOffer(data.pendingOffer ?? null);
                 }
-
             } catch (err) {
-
                 if (!controller.signal.aborted) {
-                    console.error(
-                        'Failed to refresh listing',
-                        err
-                    );
+                    console.error("Failed to refresh listing", err);
                 }
-
             } finally {
                 isRefreshing = false;
             }
@@ -257,14 +226,13 @@ function ListingDetails({ id }) {
 
         const interval = setInterval(
             refreshListing,
-            isBidModalOpen ? 3000 : 5000
+            isBidModalOpen ? 3000 : 5000,
         );
 
         return () => {
             clearInterval(interval);
             controller.abort();
         };
-
     }, [id, isBidModalOpen, loading, error]);
 
     // Loading and error states
@@ -274,7 +242,7 @@ function ListingDetails({ id }) {
     }
 
     if (error || !listing) {
-        return <p>{error || 'Listing not found'}</p>;
+        return <p>{error || "Listing not found"}</p>;
     }
 
     const photos = listing.photos || [];
@@ -284,13 +252,10 @@ function ListingDetails({ id }) {
     // ==========================================
 
     const handleGalleryTouchStart = (event) => {
-
         if (event.touches.length !== 1) {
-
             galleryTouchStart.current = null;
 
-            suppressGalleryClickUntil.current =
-                Date.now() + 500;
+            suppressGalleryClickUntil.current = Date.now() + 500;
 
             return;
         }
@@ -299,23 +264,19 @@ function ListingDetails({ id }) {
 
         galleryTouchStart.current = {
             x: event.touches[0].clientX,
-            y: event.touches[0].clientY
+            y: event.touches[0].clientY,
         };
     };
 
     const handleGalleryTouchMove = (event) => {
-
         if (event.touches.length > 1) {
-
             galleryTouchStart.current = null;
 
-            suppressGalleryClickUntil.current =
-                Date.now() + 500;
+            suppressGalleryClickUntil.current = Date.now() + 500;
         }
     };
 
     const handleGalleryTouchEnd = (event) => {
-
         const start = galleryTouchStart.current;
 
         galleryTouchStart.current = null;
@@ -331,37 +292,27 @@ function ListingDetails({ id }) {
 
         // Ignore short movements and vertical scrolling
 
-        if (
-            Math.abs(deltaX) < 50 ||
-            Math.abs(deltaX) <= Math.abs(deltaY)
-        ) {
+        if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) {
             return;
         }
 
         // Prevent accidental Photo Viewer opening
 
-        suppressGalleryClickUntil.current =
-            Date.now() + 500;
+        suppressGalleryClickUntil.current = Date.now() + 500;
 
-        setSelectedPhoto(index =>
-            (
-                index +
-                (deltaX < 0 ? 1 : -1) +
-                photos.length
-            ) % photos.length
+        setSelectedPhoto(
+            (index) =>
+                (index + (deltaX < 0 ? 1 : -1) + photos.length) % photos.length,
         );
     };
 
     const handleGalleryTouchCancel = () => {
-
         galleryTouchStart.current = null;
 
-        suppressGalleryClickUntil.current =
-            Date.now() + 500;
+        suppressGalleryClickUntil.current = Date.now() + 500;
     };
 
     const handleGalleryClick = (event) => {
-
         // Preserve keyboard activation
 
         if (
@@ -379,32 +330,27 @@ function ListingDetails({ id }) {
     // ==========================================
 
     const auctionClosed =
-        listing.status !== 'open' ||
+        listing.status !== "open" ||
         new Date(listing.closesAt).getTime() <= now;
 
     const closingSoon =
-        !auctionClosed &&
-        new Date(listing.closesAt).getTime() - now <= 3600000;
+        !auctionClosed && new Date(listing.closesAt).getTime() - now <= 3600000;
 
     // ==========================================
     // Compare functionality
     // ==========================================
 
-    const isCompared =
-        compareIds.includes(listing.id);
+    const isCompared = compareIds.includes(listing.id);
 
-    const compareLimitReached =
-        compareIds.length >= 3;
+    const compareLimitReached = compareIds.length >= 3;
 
     const handleCompare = (item) => {
-
         if (!item?.id) return;
 
         toggleCompare(item.id);
     };
 
     const handleCompareSelected = () => {
-
         if (compareIds.length < 2) return;
 
         navigate(comparisonsPath(compareIds));
@@ -415,20 +361,18 @@ function ListingDetails({ id }) {
     // ==========================================
 
     const redirectToLogin = () => {
-
-        navigate('/login', {
+        navigate("/login", {
             state: {
-                returnTo: `/listings/${encodeURIComponent(id)}`
-            }
+                returnTo: `/listings/${encodeURIComponent(id)}`,
+            },
         });
     };
 
     const requireAuthentication = async (onAuthenticated) => {
-
         if (authCheckRef.current) return;
 
         if (
-            listing.status !== 'open' ||
+            listing.status !== "open" ||
             new Date(listing.closesAt).getTime() <= Date.now()
         ) {
             return;
@@ -438,13 +382,13 @@ function ListingDetails({ id }) {
         authCheckRef.current = controller;
 
         setIsCheckingAuth(true);
-        setAuthError('');
+        setAuthError("");
 
         try {
-            const response = await fetch('/api/auth/me', {
-                method: 'GET',
-                credentials: 'same-origin',
-                cache: 'no-store',
+            const response = await fetch("/api/auth/me", {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
                 signal: controller.signal,
             });
 
@@ -457,20 +401,22 @@ function ListingDetails({ id }) {
             }
 
             if (!response.ok) {
-                throw new Error('Unable to verify your login. Please try again.');
+                throw new Error(
+                    "Unable to verify your login. Please try again.",
+                );
             }
 
             const data = await response.json();
             if (controller.signal.aborted) return;
 
             if (!data.user?.id) {
-                throw new Error('Unable to verify your account.');
+                throw new Error("Unable to verify your account.");
             }
 
             onAuthenticated();
         } catch (err) {
             if (!controller.signal.aborted) {
-                setAuthError(err.message || 'Unable to verify your login.');
+                setAuthError(err.message || "Unable to verify your login.");
             }
         } finally {
             authCheckRef.current = null;
@@ -502,47 +448,36 @@ function ListingDetails({ id }) {
     // Shared Listing API actions
     // ==========================================
 
-    const postListingAction = async (
-        action,
-        data,
-        method = 'POST'
-    ) => {
-
+    const postListingAction = async (action, data, method = "POST") => {
         if (requestState.current.submitting) {
-
-            throw new Error(
-                'Another request is already in progress'
-            );
+            throw new Error("Another request is already in progress");
         }
 
         requestState.current.submitting = true;
         requestState.current.version += 1;
 
         try {
-
             const response = await fetch(
                 `/api/listings/${encodeURIComponent(listing.id)}/${action}`,
                 {
                     method,
 
-                    headers: data !== undefined
-                        ? {
-                            'Content-Type': 'application/json'
-                        }
-                        : undefined,
+                    headers:
+                        data !== undefined
+                            ? {
+                                  "Content-Type": "application/json",
+                              }
+                            : undefined,
 
-                    credentials: 'same-origin',
+                    credentials: "same-origin",
 
-                    body: data !== undefined
-                        ? JSON.stringify(data)
-                        : undefined
-                }
+                    body: data !== undefined ? JSON.stringify(data) : undefined,
+                },
             );
 
             // Session expired or user not logged in
 
             if (response.status === 401) {
-
                 clearUser();
                 setIsBidModalOpen(false);
                 setIsBuyNowModalOpen(false);
@@ -550,20 +485,16 @@ function ListingDetails({ id }) {
 
                 redirectToLogin();
 
-                throw new Error(
-                    'Please log in to continue'
-                );
+                throw new Error("Please log in to continue");
             }
 
             const result = await response.json();
 
             return {
                 response,
-                result
+                result,
             };
-
         } finally {
-
             requestState.current.submitting = false;
             requestState.current.version += 1;
         }
@@ -576,54 +507,38 @@ function ListingDetails({ id }) {
     const isWatching = Boolean(listing.isWatching);
 
     const handleWatchlist = async () => {
-
-        if (
-            isUpdatingWatchlist ||
-            requestState.current.submitting
-        ) {
+        if (isUpdatingWatchlist || requestState.current.submitting) {
             return;
         }
 
         setIsUpdatingWatchlist(true);
-        setAuthError('');
+        setAuthError("");
 
         try {
+            const method = isWatching ? "DELETE" : "PUT";
 
-            const method = isWatching
-                ? 'DELETE'
-                : 'PUT';
-
-            const { response, result } =
-                await postListingAction(
-                    'watchlist',
-                    undefined,
-                    method
-                );
+            const { response, result } = await postListingAction(
+                "watchlist",
+                undefined,
+                method,
+            );
 
             if (!response.ok) {
-
                 throw new Error(
                     result.message ||
-                    result.error ||
-                    'Unable to update watchlist'
+                        result.error ||
+                        "Unable to update watchlist",
                 );
             }
 
-            setListing(current => ({
+            setListing((current) => ({
                 ...current,
                 isWatching: result.isWatching,
-                watchingCount: result.watchingCount
+                watchingCount: result.watchingCount,
             }));
-
         } catch (err) {
-
-            setAuthError(
-                err.message ||
-                'Unable to update watchlist'
-            );
-
+            setAuthError(err.message || "Unable to update watchlist");
         } finally {
-
             setIsUpdatingWatchlist(false);
         }
     };
@@ -633,23 +548,18 @@ function ListingDetails({ id }) {
     // ==========================================
 
     const handlePlaceBid = async (bidData) => {
-
-        const { response, result } =
-            await postListingAction('bids', bidData);
+        const { response, result } = await postListingAction("bids", bidData);
 
         if (!response.ok) {
-
             throw new Error(
-                result.message ||
-                result.error ||
-                'Failed to place bid'
+                result.message || result.error || "Failed to place bid",
             );
         }
 
-        setListing(current => ({
+        setListing((current) => ({
             ...current,
             ...result.listing,
-            viewerStatus: result.viewerStatus
+            viewerStatus: result.viewerStatus,
         }));
 
         setIsBidModalOpen(false);
@@ -661,39 +571,36 @@ function ListingDetails({ id }) {
     // ==========================================
 
     const handleBuyNow = async (purchaseData) => {
-
-        const { response, result } =
-            await postListingAction('buy', purchaseData);
+        const { response, result } = await postListingAction(
+            "buy",
+            purchaseData,
+        );
 
         // Payment failed
 
         if (response.status === 402) {
-
             setIsBuyNowModalOpen(false);
 
             setPurchaseResult({
                 success: false,
                 listing,
-                message: result.message || result.error
+                message: result.message || result.error,
             });
 
             return;
         }
 
         if (!response.ok) {
-
             throw new Error(
-                result.message ||
-                result.error ||
-                'Unable to complete purchase'
+                result.message || result.error || "Unable to complete purchase",
             );
         }
 
-        setListing(current => ({
+        setListing((current) => ({
             ...current,
             ...result.listing,
             viewerStatus: result.viewerStatus,
-            pendingOffer: null
+            pendingOffer: null,
         }));
 
         setPendingOffer(null);
@@ -701,7 +608,7 @@ function ListingDetails({ id }) {
 
         setPurchaseResult({
             ...result,
-            success: true
+            success: true,
         });
     };
 
@@ -710,30 +617,28 @@ function ListingDetails({ id }) {
     // ==========================================
 
     const handleMakeOffer = async (offerData) => {
-
-        const { response, result } =
-            await postListingAction('offers', offerData);
+        const { response, result } = await postListingAction(
+            "offers",
+            offerData,
+        );
 
         if (!response.ok) {
-
             throw new Error(
-                result.message ||
-                result.error ||
-                'Unable to send offer'
+                result.message || result.error || "Unable to send offer",
             );
         }
 
-        setListing(current => ({
+        setListing((current) => ({
             ...current,
             ...result.listing,
 
             viewerStatus:
-                current.viewerStatus === 'leading' ||
-                current.viewerStatus === 'outbid'
+                current.viewerStatus === "leading" ||
+                current.viewerStatus === "outbid"
                     ? current.viewerStatus
                     : result.viewerStatus,
 
-            pendingOffer: result.offer
+            pendingOffer: result.offer,
         }));
 
         setPendingOffer(result.offer);
@@ -750,59 +655,45 @@ function ListingDetails({ id }) {
         : NaN;
 
     const listedDays = Number.isFinite(listedTimestamp)
-        ? Math.max(
-            0,
-            Math.floor(
-                (now - listedTimestamp) / 86400000
-            )
-        )
+        ? Math.max(0, Math.floor((now - listedTimestamp) / 86400000))
         : null;
 
-    const listedLabel = listedDays === null
-        ? null
-        : listedDays === 0
-            ? 'Listed today'
-            : `Listed ${listedDays} day${listedDays === 1 ? '' : 's'} ago`;
+    const listedLabel =
+        listedDays === null
+            ? null
+            : listedDays === 0
+              ? "Listed today"
+              : `Listed ${listedDays} day${listedDays === 1 ? "" : "s"} ago`;
 
     // ==========================================
     // Shared Desktop and Mobile Key Details
     // ==========================================
 
     const keyDetails = (
-
         <section className={styles.keyDetails}>
-
             <div>
                 <small>Condition</small>
-                <strong>
-                    {listing.condition}
-                </strong>
+                <strong>{listing.condition}</strong>
             </div>
 
             <div>
                 <small>Location</small>
                 <strong>
-                    {listing.location.suburb ||
-                        listing.location.city}
+                    {listing.location.suburb || listing.location.city}
                 </strong>
             </div>
 
             <div>
                 <small>Pickup</small>
                 <strong>
-                    {listing.pickupAllowed
-                        ? 'Allowed'
-                        : 'Unavailable'}
+                    {listing.pickupAllowed ? "Allowed" : "Unavailable"}
                 </strong>
             </div>
 
             <div>
                 <small>Shipping</small>
-                <strong>
-                    {formatPrice(listing.shippingCost)}
-                </strong>
+                <strong>{formatPrice(listing.shippingCost)}</strong>
             </div>
-
         </section>
     );
 
@@ -811,42 +702,27 @@ function ListingDetails({ id }) {
     // ==========================================
 
     return (
-
         <main className={styles.container}>
-
             {/* Desktop and Mobile Breadcrumb */}
 
-      <div className={styles.breadcrumb}>
+            <div className={styles.breadcrumb}>
+                <div className={styles.breadcrumbNav}>
+                    <Breadcrumb />
+                </div>
 
-    <div className={styles.breadcrumbNav}>
-        <Breadcrumb
-            items={[
-                { label: 'Home', to: '/' },
-                { label: 'Marketplace', to: '/marketplace' },
-                { label: 'All listings', to: '/listings' },
-                { label: listing.title }
-            ]}
-        />
-    </div>
-
-    <span className={styles.listingNumber}>
-        Listing #{listing.listingNumber}
-    </span>
-
-</div>
+                <span className={styles.listingNumber}>
+                    Listing #{listing.listingNumber}
+                </span>
+            </div>
 
             <div className={styles.mainLayout}>
-
                 {/* ==================================
                     Photo Gallery
                     ================================== */}
 
                 <section className={styles.gallery}>
-
                     <div className={styles.mainPhoto}>
-
                         {photos.length > 0 ? (
-
                             <button
                                 type="button"
                                 className={styles.mainPhotoButton}
@@ -857,7 +733,6 @@ function ListingDetails({ id }) {
                                 onTouchCancel={handleGalleryTouchCancel}
                                 aria-label="View all photos"
                             >
-
                                 <img
                                     src={photos[selectedPhoto]}
                                     alt={listing.title}
@@ -866,26 +741,19 @@ function ListingDetails({ id }) {
 
                                 <span className={styles.photoCounter}>
                                     {selectedPhoto + 1} of {photos.length}
-                                    {' · '}
+                                    {" · "}
                                     View all photos
                                 </span>
-
                             </button>
-
                         ) : (
-
                             <p>No photos available</p>
-
                         )}
-
                     </div>
 
                     {/* Desktop thumbnails / Mobile indicators */}
 
                     <div className={styles.thumbnails}>
-
                         {photos.map((photo, index) => (
-
                             <button
                                 key={index}
                                 type="button"
@@ -896,22 +764,12 @@ function ListingDetails({ id }) {
                                 }
                                 aria-label={`Show photo ${index + 1}`}
                                 aria-pressed={selectedPhoto === index}
-                                onClick={() =>
-                                    setSelectedPhoto(index)
-                                }
+                                onClick={() => setSelectedPhoto(index)}
                             >
-
-                                <img
-                                    src={photo}
-                                    alt={`Photo ${index + 1}`}
-                                />
-
+                                <img src={photo} alt={`Photo ${index + 1}`} />
                             </button>
-
                         ))}
-
                     </div>
-
                 </section>
 
                 {/* ==================================
@@ -919,28 +777,17 @@ function ListingDetails({ id }) {
                     ================================== */}
 
                 <section className={styles.listingPanel}>
-
                     {/* Compare and Watchlist */}
 
                     <div className={styles.topActions}>
-
                         <button
                             type="button"
                             className={styles.compareButton}
                             aria-pressed={isCompared}
-                            disabled={
-                                compareLimitReached &&
-                                !isCompared
-                            }
-                            onClick={() =>
-                                handleCompare(listing)
-                            }
+                            disabled={compareLimitReached && !isCompared}
+                            onClick={() => handleCompare(listing)}
                         >
-
-                            {isCompared
-                                ? '✓ Selected'
-                                : 'Compare'}
-
+                            {isCompared ? "✓ Selected" : "Compare"}
                         </button>
 
                         <button
@@ -951,35 +798,24 @@ function ListingDetails({ id }) {
                                     : styles.outlineButton
                             }
                             aria-pressed={isWatching}
-                            disabled={
-                                isUpdatingWatchlist ||
-                                isCheckingAuth
-                            }
+                            disabled={isUpdatingWatchlist || isCheckingAuth}
                             onClick={handleWatchlist}
                         >
-
                             {isUpdatingWatchlist
-                                ? 'Updating...'
+                                ? "Updating..."
                                 : isWatching
-                                    ? '✓ Added to watchlist'
-                                    : 'Add to watchlist'}
-
+                                  ? "✓ Added to watchlist"
+                                  : "Add to watchlist"}
                         </button>
-
                     </div>
 
                     {/* Compare selection information */}
 
                     {compareIds.length > 0 && (
-
-                        <p
-                            className={styles.smallText}
-                            role="status"
-                        >
-                            {compareIds.length} of 3 items selected
-                            for comparison.
+                        <p className={styles.smallText} role="status">
+                            {compareIds.length} of 3 items selected for
+                            comparison.
                         </p>
-
                     )}
 
                     {/* Listing title */}
@@ -988,36 +824,24 @@ function ListingDetails({ id }) {
 
                     {/* Listed date and watching count */}
 
-                    <p
-                        className={styles.muted}
-                        aria-live="polite"
-                    >
-
+                    <p className={styles.muted} aria-live="polite">
                         {listedLabel && (
-
                             <span className={styles.mobileListedAt}>
-                                {listedLabel}{' · '}
+                                {listedLabel}
+                                {" · "}
                             </span>
-
                         )}
-
                         {listing.watchingCount} watching
-
                     </p>
 
                     {/* Mobile Key Details */}
 
-                    <div className={styles.mobileKeyDetails}>
-                        {keyDetails}
-                    </div>
+                    <div className={styles.mobileKeyDetails}>{keyDetails}</div>
 
                     {/* Authentication and Watchlist errors */}
 
                     {authError && (
-                        <p
-                            className={styles.authError}
-                            role="alert"
-                        >
+                        <p className={styles.authError} role="alert">
                             {authError}
                         </p>
                     )}
@@ -1025,14 +849,9 @@ function ListingDetails({ id }) {
                     {/* Authentication loading state */}
 
                     {isCheckingAuth && (
-
-                        <p
-                            className={styles.smallText}
-                            role="status"
-                        >
+                        <p className={styles.smallText} role="status">
                             Checking your login...
                         </p>
-
                     )}
 
                     {/* ==================================
@@ -1040,26 +859,19 @@ function ListingDetails({ id }) {
                         ================================== */}
 
                     <div className={styles.card}>
-
                         <div className={styles.bidHeading}>
-
                             <h3>Current bid</h3>
 
                             <span className={styles.reserve}>
                                 {listing.reserveMet
-                                    ? 'Reserve met'
-                                    : 'Reserve not met'}
+                                    ? "Reserve met"
+                                    : "Reserve not met"}
                             </span>
-
                         </div>
 
-                        <h2>
-                            {formatPrice(listing.currentBid)}
-                        </h2>
+                        <h2>{formatPrice(listing.currentBid)}</h2>
 
-                        <p className={styles.muted}>
-                            {listing.bidCount} bids
-                        </p>
+                        <p className={styles.muted}>{listing.bidCount} bids</p>
 
                         {/* Auction countdown */}
 
@@ -1070,13 +882,11 @@ function ListingDetails({ id }) {
                                     : styles.countdown
                             }
                         >
-
                             <AuctionCountdown
                                 closesAt={listing.closesAt}
                                 status={listing.status}
                                 now={now}
                             />
-
                         </div>
 
                         {/* Personal auction status */}
@@ -1092,10 +902,7 @@ function ListingDetails({ id }) {
                         <button
                             type="button"
                             className={styles.outlineButton}
-                            disabled={
-                                auctionClosed ||
-                                isCheckingAuth
-                            }
+                            disabled={auctionClosed || isCheckingAuth}
                             onClick={openBidModal}
                         >
                             Place bid
@@ -1104,52 +911,36 @@ function ListingDetails({ id }) {
                         {/* Offer pending state */}
 
                         {pendingOffer && !auctionClosed && (
-
-                            <div
-                                className={styles.offerPending}
-                                role="status"
-                            >
-
+                            <div className={styles.offerPending} role="status">
                                 <strong>Offer pending</strong>
 
                                 <p>
-                                    Your offer of{' '}
-                                    {formatPrice(pendingOffer.amount)}
-                                    {' '}is waiting for the seller's
-                                    response.
+                                    Your offer of{" "}
+                                    {formatPrice(pendingOffer.amount)} is
+                                    waiting for the seller's response.
                                 </p>
-
                             </div>
-
                         )}
 
                         {/* Make an Offer */}
 
                         {listing.acceptsOffers && (
-
                             <>
-
                                 <p className={styles.smallText}>
-                                    The seller is open to offers
-                                    on this listing.
+                                    The seller is open to offers on this
+                                    listing.
                                 </p>
 
                                 <button
                                     type="button"
                                     className={styles.outlineButton}
-                                    disabled={
-                                        auctionClosed ||
-                                        isCheckingAuth
-                                    }
+                                    disabled={auctionClosed || isCheckingAuth}
                                     onClick={openOfferModal}
                                 >
                                     Make an offer
                                 </button>
-
                             </>
-
                         )}
-
                     </div>
 
                     {/* ==================================
@@ -1157,28 +948,23 @@ function ListingDetails({ id }) {
                         ================================== */}
 
                     <div className={styles.card}>
-
                         <h3>Buy Now</h3>
 
-                        <h2>
-                            {formatPrice(listing.buyNowPrice)}
-                        </h2>
+                        <h2>{formatPrice(listing.buyNowPrice)}</h2>
 
                         <p className={styles.smallText}>
-
                             {listing.pickupAllowed
                                 ? `Pick up free from ${
-                                    listing.location.suburb ||
-                                    listing.location.city
-                                }. `
-                                : ''}
+                                      listing.location.suburb ||
+                                      listing.location.city
+                                  }. `
+                                : ""}
 
                             {listing.shippingCost != null
                                 ? `Shipping ${formatPrice(
-                                    listing.shippingCost
-                                )}`
-                                : 'Shipping unavailable'}
-
+                                      listing.shippingCost,
+                                  )}`
+                                : "Shipping unavailable"}
                         </p>
 
                         <button
@@ -1193,7 +979,6 @@ function ListingDetails({ id }) {
                         >
                             Buy Now
                         </button>
-
                     </div>
 
                     {/* ==================================
@@ -1201,123 +986,84 @@ function ListingDetails({ id }) {
                         ================================== */}
 
                     <div className={styles.card}>
-
                         <div className={styles.seller}>
-
                             <div className={styles.avatar}>
-                                {listing.seller.name
-                                    .slice(0, 2)
-                                    .toUpperCase()}
+                                {listing.seller.name.slice(0, 2).toUpperCase()}
                             </div>
 
                             <div>
-
-                                <strong>
-                                    {listing.seller.name}
-                                </strong>
+                                <strong>{listing.seller.name}</strong>
 
                                 <p className={styles.muted}>
                                     {listing.seller.rating}% positive
-                                    {' · '}
+                                    {" · "}
                                     {listing.seller.ratingsCount} ratings
                                 </p>
-
                             </div>
-
                         </div>
 
                         {listing.seller.verified && (
-
                             <p className={styles.verified}>
                                 ✓ Address and phone verified
                             </p>
-
                         )}
 
                         <p className={styles.muted}>
-
-                            Member since{' '}
-
-                            {new Date(
-                                listing.seller.memberSince
-                            ).getFullYear()}
-
-                            {' · '}
-
+                            Member since{" "}
+                            {new Date(listing.seller.memberSince).getFullYear()}
+                            {" · "}
                             {listing.location.city}
-
                         </p>
-
                     </div>
-
                 </section>
-
             </div>
 
             {/* Desktop Key Details */}
 
-            <div className={styles.desktopKeyDetails}>
-                {keyDetails}
-            </div>
+            <div className={styles.desktopKeyDetails}>{keyDetails}</div>
 
             {/* ==================================
                 Expandable Details
                 ================================== */}
 
             <section className={styles.details}>
-
                 <details open>
-
                     <summary>Description</summary>
 
                     <p>{listing.description}</p>
-
                 </details>
 
                 <details>
-
                     <summary>Item details</summary>
 
                     <p>Colour: {listing.colour}</p>
                     <p>Material: {listing.material}</p>
                     <p>Size: {listing.size}</p>
                     <p>Dimensions: {listing.dimensions}</p>
-
                 </details>
 
                 <details>
-
                     <summary>Seller information</summary>
 
                     <p>{listing.seller.name}</p>
                     <p>{listing.seller.rating}% positive</p>
-
                 </details>
 
                 <details>
-
                     <summary>Shipping & pickup</summary>
 
-                    <p>
-                        Shipping: {formatPrice(listing.shippingCost)}
-                    </p>
+                    <p>Shipping: {formatPrice(listing.shippingCost)}</p>
 
                     <p>
-                        Pickup: {listing.pickupAllowed
-                            ? 'Free'
-                            : 'Unavailable'}
+                        Pickup: {listing.pickupAllowed ? "Free" : "Unavailable"}
                     </p>
-
                 </details>
 
                 <details>
-
                     <summary>Questions & answers</summary>
 
                     <p>No questions available yet.</p>
-
                 </details>
-
             </section>
 
             {/* Similar Listings */}
@@ -1336,73 +1082,53 @@ function ListingDetails({ id }) {
             {/* Photo Viewer */}
 
             {isPhotoViewerOpen && (
-
                 <PhotoViewer
                     key={listing.id}
                     photos={photos}
                     initialIndex={selectedPhoto}
                     title={listing.title}
-                    onClose={() =>
-                        setIsPhotoViewerOpen(false)
-                    }
+                    onClose={() => setIsPhotoViewerOpen(false)}
                 />
-
             )}
 
             {/* Place a Bid Modal */}
 
             {isBidModalOpen && (
-
                 <BidModal
                     key={listing.id}
                     listing={listing}
-                    onClose={() =>
-                        setIsBidModalOpen(false)
-                    }
+                    onClose={() => setIsBidModalOpen(false)}
                     onSubmit={handlePlaceBid}
                 />
-
             )}
 
             {/* Bid Success Modal */}
 
             {bidResult && (
-
                 <BidSuccessModal
                     result={bidResult}
-                    onClose={() =>
-                        setBidResult(null)
-                    }
+                    onClose={() => setBidResult(null)}
                 />
-
             )}
 
             {/* Buy Now Modal */}
 
             {isBuyNowModalOpen && (
-
                 <BuyNowModal
                     key={listing.id}
                     listing={listing}
-                    onClose={() =>
-                        setIsBuyNowModalOpen(false)
-                    }
+                    onClose={() => setIsBuyNowModalOpen(false)}
                     onSubmit={handleBuyNow}
                 />
-
             )}
 
             {/* Purchase Result Modal */}
 
             {purchaseResult && (
-
                 <PurchaseResultModal
                     result={purchaseResult}
-                    onClose={() =>
-                        setPurchaseResult(null)
-                    }
+                    onClose={() => setPurchaseResult(null)}
                     onRetry={() => {
-
                         setPurchaseResult(null);
 
                         if (!auctionClosed) {
@@ -1410,37 +1136,27 @@ function ListingDetails({ id }) {
                         }
                     }}
                 />
-
             )}
 
             {/* Make an Offer Modal */}
 
             {isOfferModalOpen && (
-
                 <MakeOfferModal
                     key={listing.id}
                     listing={listing}
-                    onClose={() =>
-                        setIsOfferModalOpen(false)
-                    }
+                    onClose={() => setIsOfferModalOpen(false)}
                     onSubmit={handleMakeOffer}
                 />
-
             )}
 
             {/* Offer Submitted Modal */}
 
             {offerResult && (
-
                 <OfferSubmittedModal
                     result={offerResult}
-                    onClose={() =>
-                        setOfferResult(null)
-                    }
+                    onClose={() => setOfferResult(null)}
                 />
-
             )}
-
         </main>
     );
 }
