@@ -3,6 +3,7 @@
 // Filled state: mobile 501 (13:16697), desktop 504 (13:16833).
 // The listings to compare come from ?ids=a,b,c (set by the Home ComparePanel).
 // The header (Navbar) and Footer are rendered globally in App.jsx.
+import Breadcrumb from '../components/Breadcrumb.jsx';
 import ComparisonHeader from '../components/Comparisons/ComparisonHeader.jsx';
 import EmptyCompare from '../components/Comparisons/EmptyCompare.jsx';
 import CompareGrid from '../components/Comparisons/CompareGrid.jsx';
@@ -42,6 +43,8 @@ const Comparisons = () => {
 
   return (
     <main className={styles.page}>
+      <Breadcrumb />
+
       <ComparisonHeader onClear={clearComparison} canClear={!isEmpty} />
 
       {renderComparison()}
