@@ -669,3 +669,19 @@
         font-size: 14px;
     }
 }
+
+/* ==========================================
+   Compare button text: white (all sizes/states).
+   Kept as a final override so the colour rules
+   above can change upstream without conflicts.
+   ========================================== */
+
+.tray .compareButton,
+.tray .compareButton:disabled {
+    color: var(--color-surface);
+}
+
+/* The tray is a fixed overlay; don't reserve page space for it. */
+.spacer {
+    display: none;
+}

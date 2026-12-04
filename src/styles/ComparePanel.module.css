@@ -1,0 +1,116 @@
+/* ComparePanel additions: thumbnails, Clear button, mobile "Compare options"
+   card (Figma 13:6496) and the Marketplace "inline" placement.
+
+   The base panel styles live in Home.module.css. Every rule here is scoped
+   under `section.panel` so it out-specifies those single-class rules without
+   editing Home.module.css (keeps merges with other branches conflict-free). */
+
+/* ---------- Desktop: filled slot thumbnail ---------- */
+
+section.panel .slotFilled {
+    padding: 0;
+    border-style: solid;
+    border-color: var(--color-border);
+}
+
+section.panel .slotImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- Desktop: Clear button ---------- */
+
+section.panel .clear {
+    display: inline-flex;
+    min-height: 48px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+}
+
+section.panel .clear:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+section.panel .clear:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- Marketplace: sit below Deals instead of overlapping it ---------- */
+
+section.panel.inline {
+    margin: 0 auto 48px;
+}
+
+/* ---------- Mobile "Compare options" card ---------- */
+
+@media (max-width: 900px) {
+    /* Position/margins still come from Home.module.css. */
+    section.panel {
+        min-height: 0;
+        gap: 10px;
+        border: 1px solid #6f6e6e;
+        border-radius: 20px;
+        box-shadow: none;
+    }
+
+    section.panel .icon {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+    }
+
+    section.panel .copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    section.panel .copy h2 {
+        font-size: var(--text-14);
+        font-weight: 500;
+    }
+
+    section.panel .copy p {
+        font-size: var(--text-12);
+    }
+
+    /* Thumbnails and Clear live in the floating CompareTray on mobile. */
+    section.panel .slots,
+    section.panel .clear {
+        display: none;
+    }
+
+    section.panel .button {
+        width: auto;
+        min-height: 0;
+        flex: 0 0 auto;
+        padding: 10px 16px;
+        border-radius: 20px;
+        font-size: var(--text-14);
+        font-weight: 500;
+    }
+
+    section.panel.inline {
+        margin: 0 16px 32px;
+    }
+}
+
+@media (max-width: 560px) {
+    section.panel.inline {
+        width: calc(100% - 32px);
+        margin: 0 auto 32px;
+    }
+}
