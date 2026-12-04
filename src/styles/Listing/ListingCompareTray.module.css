@@ -262,8 +262,9 @@
 /* Compare button */
 
 .compareButton {
-    background: var(--color-primary);
-    color: #ffffff;
+    background: var(--color-compare);
+    color: #282828;
+    border-color: var(--color-compare);
 }
 
 .compareButton:hover:not(:disabled) {
@@ -558,25 +559,25 @@
         text-decoration: underline;
     }
 
-    /* Original yellow Compare button */
+        /* Compare button */
 
     .compareButton {
-        background: #ffdf76;
+        background: var(--color-compare);
         color: #282828;
 
-        border: 1px solid #ffdf76;
+        border: 1px solid var(--color-compare);
     }
 
     .compareButton:hover:not(:disabled) {
-        background: #ffd34f;
+        background: var(--color-compare);
 
-        border-color: #ffd34f;
+        border-color: var(--color-compare);
 
-        opacity: 1;
+        opacity: 0.9;
     }
 
     .compareButton:disabled {
-        background: #ffdf76;
+        background: var(--color-compare);
         color: #282828;
 
         opacity: 0.45;

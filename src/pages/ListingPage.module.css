@@ -269,10 +269,32 @@
 }
 
 .compareButton {
-    background: var(--color-surface);
-    color: var(--color-ink);
+    background: var(--color-compare);
+    color: #282828;
 
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-compare);
+
+    cursor: pointer;
+}
+
+.compareButton[aria-pressed="true"] {
+    background: var(--color-surface);
+    color: var(--color-compare);
+
+    border-color: var(--color-compare);
+}
+
+.compareButton:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.compareButton:disabled {
+    background: #e5e5e5;
+    color: #777777;
+
+    border-color: #e5e5e5;
+
+    cursor: not-allowed;
 }
 
 .watchlistSelected {
@@ -741,16 +763,20 @@
 
     /* Original yellow Compare button */
 
+        /* Compare button */
+
     .topActions .compareButton {
-        background: #ffdf76;
+        background: var(--color-compare);
         color: #282828;
 
-        border-color: transparent;
+        border-color: var(--color-compare);
     }
 
     .topActions .compareButton[aria-pressed="true"] {
-        background: var(--color-primary);
-        color: #ffffff;
+        background: var(--color-surface);
+        color: var(--color-compare);
+
+        border-color: var(--color-compare);
     }
 
     .topActions .watchlistSelected {

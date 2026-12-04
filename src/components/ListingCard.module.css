@@ -173,26 +173,28 @@
 
 /* Compare button - original yellow */
 
+/* Compare button */
+
 .compareButton {
-    background: #ffdf76;
+    background: var(--color-compare);
     color: #282828;
 }
 
 .compareButton:hover:not(:disabled) {
-    background: #ffd34f;
+    opacity: 0.9;
 }
 
 /* Selected Compare button */
 
 .selectedButton {
-    background: var(--color-primary);
-    color: #ffffff;
+    background: var(--color-surface);
+    color: var(--color-compare);
+    border: 1px solid var(--color-compare);
 }
 
 .selectedButton:hover:not(:disabled) {
     opacity: 0.9;
 }
-
 /* View listing button */
 
 .viewListingButton {
