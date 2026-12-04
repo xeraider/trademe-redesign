@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import styles from './ListingPage.module.css';
+import Breadcrumb from '../components/Breadcrumb.jsx';
 
 import SimilarListings from '../components/Listing/SimilarListings.jsx';
 import PhotoViewer from '../components/Listing/PhotoViewer.jsx';
@@ -815,23 +816,24 @@ function ListingDetails({ id }) {
 
             {/* Desktop and Mobile Breadcrumb */}
 
-            <div className={styles.breadcrumb}>
+      <div className={styles.breadcrumb}>
 
-                <span className={styles.desktopBreadcrumb}>
-                    Home &gt; Marketplace &gt;{' '}
-                    {listing.categoryPath.join(' > ')}
-                </span>
+    <div className={styles.breadcrumbNav}>
+        <Breadcrumb
+            items={[
+                { label: 'Home', to: '/' },
+                { label: 'Marketplace', to: '/marketplace' },
+                { label: 'All listings', to: '/listings' },
+                { label: listing.title }
+            ]}
+        />
+    </div>
 
-                <span className={styles.mobileBreadcrumb}>
-                    {listing.categoryPath.at(-1) ||
-                        'Marketplace'}
-                </span>
+    <span className={styles.listingNumber}>
+        Listing #{listing.listingNumber}
+    </span>
 
-                <span>
-                    Listing #{listing.listingNumber}
-                </span>
-
-            </div>
+</div>
 
             <div className={styles.mainLayout}>
 
