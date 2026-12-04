@@ -51,13 +51,18 @@ const DetailRow = ({ label, value }) => (
   </div>
 );
 
-const ComparisonCard = ({ listing }) => {
+const isAuctionClosed = (listing) =>
+  listing.status !== 'open' || new Date(listing.closesAt).getTime() <= Date.now();
+
+const ComparisonCard = ({ listing, onPlaceBid, isCheckingAuth = false, isChecking = false }) => {
   const location = [listing.location?.suburb, listing.location?.city].filter(Boolean).join(', ');
   const meta = [
     formatListedAgo(listing.listedAt),
     `${listing.watchingCount ?? 0} watching`,
   ].filter(Boolean).join('  ·  ');
   const listingPath = `/listings/${encodeURIComponent(listing.id)}`;
+  const auctionClosed = isAuctionClosed(listing);
+  const bidDisabled = auctionClosed || isCheckingAuth || !onPlaceBid;
 
   return (
     <article className={styles.card} aria-labelledby={`compare-title-${listing.id}`}>
@@ -85,7 +90,15 @@ const ComparisonCard = ({ listing }) => {
       <DetailRow label="Seller Feedback" value={formatSellerFeedback(listing.seller)} />
 
       <div className={styles.actions}>
-        <Link to={listingPath} className={styles.primaryButton}>Place a bid</Link>
+        <button
+          type="button"
+          className={styles.primaryButton}
+          disabled={bidDisabled}
+          title={auctionClosed ? 'This auction has closed' : undefined}
+          onClick={() => onPlaceBid(listing)}
+        >
+          {isChecking ? 'Checking…' : 'Place a bid'}
+        </button>
         {listing.buyNowPrice != null ? (
           <Link to={listingPath} className={styles.secondaryButton}>Buy Now</Link>
         ) : (

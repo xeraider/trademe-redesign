@@ -6,7 +6,7 @@ import Breadcrumb from "../components/Breadcrumb.jsx";
 
 import SimilarListings from "../components/Listing/SimilarListings.jsx";
 import PhotoViewer from "../components/Listing/PhotoViewer.jsx";
-import BidModal from "../components/Listing/BidModal.jsx";
+import BidModal from "../components/BidModal.jsx";
 import BidSuccessModal from "../components/Listing/BidSuccessModal.jsx";
 import BuyNowModal from "../components/Listing/BuyNowModal.jsx";
 import PurchaseResultModal from "../components/Listing/PurchaseResultModal.jsx";

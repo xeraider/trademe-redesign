@@ -5,12 +5,17 @@ import CompareImageCarousel from './CompareImageCarousel.jsx';
 import ComparisonCard from './ComparisonCard.jsx';
 import styles from '../../styles/Comparisons/CompareGrid.module.css';
 
-const CompareGrid = ({ listings }) => (
+const CompareGrid = ({ listings, onPlaceBid, isCheckingAuth, checkingId }) => (
   <section className={styles.grid} aria-label="Listings being compared">
     {listings.map((listing) => (
       <div key={listing.id} className={styles.column}>
         <CompareImageCarousel photos={listing.photos} title={listing.title} />
-        <ComparisonCard listing={listing} />
+        <ComparisonCard
+          listing={listing}
+          onPlaceBid={onPlaceBid}
+          isCheckingAuth={isCheckingAuth}
+          isChecking={checkingId === listing.id}
+        />
       </div>
     ))}
   </section>

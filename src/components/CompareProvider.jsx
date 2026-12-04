@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { CompareContext } from '../hooks/useCompare.js';
+import CompareContext from '../contexts/CompareContext.js';
 
 function CompareProvider({ children }) {
 

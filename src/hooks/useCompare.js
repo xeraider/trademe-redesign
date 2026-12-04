@@ -1,7 +1,6 @@
 
-import { createContext, useContext } from 'react';
-
-export const CompareContext = createContext(null);
+import { useContext } from 'react';
+import CompareContext from '../contexts/CompareContext.js';
 
 const useCompare = () => {
     const context = useContext(CompareContext);
