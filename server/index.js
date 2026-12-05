@@ -24,6 +24,7 @@ if (!SESSION_SECRET) {
 
 app.use(cors());
 app.use(express.json());
+app.set('trust proxy', 1); // Render's proxy handles HTTPS; trust its X-Forwarded-Proto
 app.use(session({
   name: 'trademe.sid',
   secret: SESSION_SECRET,
